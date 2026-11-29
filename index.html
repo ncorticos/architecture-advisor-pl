@@ -971,7 +971,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.180.0',
+  version:     '1.181.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -32301,6 +32301,14 @@ const PL_SRC = {
   PRZ:{ tag:'Domy przysłupowe', cite:'Domy przysłupowe Dolnego Śląska i Łużyc (Umgebindehaus): izba zrębowa obwiedziona przysłupami, piętro w konstrukcji ryglowej — e.g. the Bogatynia group.' },
   MWM:{ tag:'Muzeum Wsi Mazowieckiej', cite:'Muzeum Wsi Mazowieckiej w Sierpcu.' },
   GPE:{ tag:'Górnośląski Park Etnograficzny', cite:'Muzeum „Górnośląski Park Etnograficzny w Chorzowie” — zespoły Beskidu Śląskiego i Żywieckiego.' },
+  MHK:{ tag:'medievalheritage.eu — Klecie', cite:'Medieval Heritage (medievalheritage.eu). «Klecie — arcade house».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/klecie-arcade-house/' },
+  MHN:{ tag:'medievalheritage.eu — Nowa Kościelnica', cite:'Medieval Heritage (medievalheritage.eu). «Nowa Kościelnica — arcade house».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/nowa-koscielnica-arcade-house/' },
+  MHG:{ tag:'medievalheritage.eu — Golub-Dobrzyń', cite:'Medieval Heritage (medievalheritage.eu). «Golub Dobrzyń — arcaded house».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/golub-dobrzyn-timber-house/' },
+  MHT:{ tag:'medievalheritage.eu — Toruń', cite:'Medieval Heritage (medievalheritage.eu). «Toruń — Gothic houses and granaries».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/torun-gothic-houses-and-granaries/' },
+  MHS:{ tag:'medievalheritage.eu — Stargard', cite:'Medieval Heritage (medievalheritage.eu). «Stargard Szczeciński — Gothic houses».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/stargard-szczecinski-gothic-houses/' },
+  MHC:{ tag:'medievalheritage.eu — Kraków', cite:'Medieval Heritage (medievalheritage.eu). «Kraków — bourgeois houses».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/krakow-clergy-house/' },
+  MHP:{ tag:'medievalheritage.eu — Poznań', cite:'Medieval Heritage (medievalheritage.eu). «Poznań — old market houses and commercial buildings».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/poznan-old-market-houses/' },
+  MHW:{ tag:'medievalheritage.eu — Wiślica', cite:'Medieval Heritage (medievalheritage.eu). «Wiślica — House of Długosz».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/wislica-house-of-dlugosz/' },
   MWOK:{ tag:'Muzeum Wsi Opolskiej', cite:'Muzeum Wsi Opolskiej w Opolu-Bierkowicach — chałupy z Kozub (1850), z Dąbrówki Dolnej (1827) i ze Sternalic (1859): karty obiektów.', url:'https://muzeumwsiopolskiej.pl/qr-code-chalupa-z-kozub-1850-r/' },
   KUJ:{ tag:'Chałupa kujawska, rys. 28–29', cite:'Chałupa kujawska: Sudragi, pow. Sierpc (typ dwudzielny) i Kępa Niemiecka, pow. Płock, ok. 1830 r. (typ kolonijny) — rys. 28–29 i tekst, s. 34–35, wraz z mapą „Regionalne typy chałup” (23 typy), w opracowaniu budownictwa ludowego udostępnionym przez autora kursu (pełny opis bibliograficzny do uzupełnienia).' }
 };
@@ -32377,7 +32385,11 @@ const PL_TYPES = {
       vPitch({ en:'thatch, then tile', pl:'strzecha, potem dachówka' }, 42, 52, 'INF'),
       vI('site', { en:'The porch faces the road and shelters work and wagons; the floor above it was first the granary.', pl:'Podcień zwrócony do drogi osłania pracę i wozy; wystawka nad nim była pierwotnie spichrzem.' }, 'KLO'),
       vWall({ en:'timber frame or logs', pl:'szkielet lub zrąb' }, ['halftimber', 'logs'], 'CIO39'),
-      vRoofFin({ en:'thatch, then tile', pl:'strzecha, potem dachówka' }, ['thatch', 'tile'], 'OLS')
+      vRoofFin({ en:'thatch, then tile', pl:'strzecha, potem dachówka' }, ['thatch', 'tile'], 'OLS'),
+      vI('site', { en:'Klecie (Dawid Zimmermann, mid-18th century): two storeys on a rectangular plan, half-timbered, the arcade carried on nine timber columns joined by moulded brackets, under a gable roof; three utility rooms and a kitchen with its hearth below, the living rooms above, a large attic room over the arcade. About a century later the house was lengthened to the west and the roof with it.',
+        pl:'Klecie (Dawid Zimmermann, poł. XVIII w.): dwie kondygnacje na rzucie prostokąta, konstrukcja szkieletowa, podcień na dziewięciu drewnianych słupach połączonych profilowanymi mieczami, dach dwuspadowy; w przyziemiu trzy pomieszczenia gospodarcze i kuchnia z paleniskiem, na piętrze izby mieszkalne, nad podcieniem duża izba na strychu. Po około stu latach dom przedłużono na zachód wraz z dachem.' }, 'MHK'),
+      vI('visualization', { en:'Nowa Kościelnica (the Wiebe family, mid-18th century): on a brick footing, the timber frame filled with brick to stiffen it, the arcade on the west front on nine posts with carved brackets between two short framed side walls; a later side wing of logs holds the large fireplace and the kitchen.',
+        pl:'Nowa Kościelnica (rodzina Wiebe, poł. XVIII w.): na ceglanym fundamencie, szkielet wypełniony cegłą dla usztywnienia, podcień od zachodu na dziewięciu słupach z ozdobnymi mieczami między dwiema krótkimi ścianami ryglowymi; późniejsze skrzydło boczne o przyziemiu zrębowym mieści duży kominek i kuchnię.' }, 'MHN')
     ] },
 
   'pl-mazurska':{ region:'poland',
@@ -32904,7 +32916,7 @@ const PL_TILES = [['Zachodniopomorskie', 1, 1], ['Pomorskie', 1, 2], ['Warmińsk
 /* the bibliography, by group */
 const PL_BIB = [
   { r:{ en:'The regional house types — surveys', pl:'Regionalne typy chałup — opracowania' }, types:Object.keys(PL_TYPES), refs:['POK', 'POK2', 'CIO', 'MOS', 'BAL', 'TRO'].map(k => PL_SRC[k].cite) },
-  { r:{ en:'Pomerania, Kashubia, Warmia and the delta', pl:'Pomorze, Kaszuby, Warmia i Żuławy' }, types:['pl-kaszubska', 'pl-borowiacka', 'pl-warminska', 'pl-mazurska', 'pl-zachodniopomorska'], refs:['CIO39', 'KLO', 'WDZ', 'OLS', 'KLU'].map(k => PL_SRC[k].cite) },
+  { r:{ en:'Pomerania, Kashubia, Warmia and the delta', pl:'Pomorze, Kaszuby, Warmia i Żuławy' }, types:['pl-kaszubska', 'pl-borowiacka', 'pl-warminska', 'pl-mazurska', 'pl-zachodniopomorska'], refs:['CIO39', 'KLO', 'WDZ', 'OLS', 'KLU', 'MHK', 'MHN'].map(k => PL_SRC[k].cite) },
   { r:{ en:'The Carpathians', pl:'Karpaty' }, types:['pl-podhalanska', 'pl-orawska', 'pl-sadecka', 'pl-lemkowska', 'pl-zywiecka'], refs:['REI', 'GOS1', 'GOS', 'OPE', 'SPE', 'MBL', 'GPE'].map(k => PL_SRC[k].cite) },
   { r:{ en:'The lowlands and uplands', pl:'Niziny i wyżyny' }, types:['pl-kurpiowska', 'pl-lowicka', 'pl-podlaska', 'pl-lubelska', 'pl-krakowska', 'pl-rzeszowska', 'pl-kielecka', 'pl-opoczynska', 'pl-kujawska', 'pl-kujawska-dwudzielna', 'pl-kolonijna', 'pl-wielkopolska'], refs:['KUR', 'MAU', 'PMK', 'SOC', 'MWL', 'ZAL', 'KOL', 'MWK', 'WPE', 'MWM', 'KUJ'].map(k => PL_SRC[k].cite) },
   { r:{ en:'Silesia and the Oder', pl:'Śląsk i Nadodrze' }, types:['pl-dolnoslaska', 'pl-gornoslaska', 'pl-lubuska'], refs:['PRZ', 'TRO', 'OCH', 'MWOK'].map(k => PL_SRC[k].cite) },
@@ -32975,6 +32987,10 @@ const PL_BIB = [
       vPitch({ en:'steep, tile', pl:'stromy, dachówka' }, 50, 60, 'INF'),
       vWall({ en:'brick or plaster', pl:'cegła lub tynk' }, ['brick', 'plaster'], 'GDM'),
       vI('site', { en:'The przedproże raises the entrance over a street once flooded from the marshy ground, and gives the house a terrace on the street — its gargoyles carry the rain off the wall.', pl:'Przedproże wynosi wejście ponad ulicę zalewaną niegdyś z podmokłego gruntu i daje domowi taras od ulicy — rzygacze odprowadzają deszcz od ściany.' }, 'PRZ2'),
+      vI('site', { en:'Toruń: three or four floors and the attics under the roof trusses, over a half-basement; the ground floor 3–6 m high with the great hall in front rising through two storeys, the hearth in its corner against the wall that parts front from back; the upper floors, about 2 m high, were stores and granaries. Old Town fronts most often of three window bays, four or five not rare; the New Town houses smaller, mostly one storey.',
+        pl:'Toruń: trzy lub cztery kondygnacje i strychy pod więźbą, nad półpiwnicą; przyziemie wysokie na 3–6 m z wielką sienią z przodu na wysokość dwóch kondygnacji, palenisko w jej narożniku przy ścianie dzielącej trakt przedni od tylnego; wyższe kondygnacje, wysokie na ok. 2 m, służyły za magazyny i spichrze. Fasady Starego Miasta najczęściej trzyosiowe, nierzadko cztero- i pięcioosiowe; domy Nowego Miasta mniejsze, przeważnie parterowe.' }, 'MHT'),
+      vI('site', { en:'The house was also the warehouse: in Stargard three or four granary floors stand over the hall, office and kitchen; the free-standing granaries by the river took the same gabled form and differ from the houses mainly by their smaller windows.',
+        pl:'Dom był zarazem magazynem: w Stargardzie nad sienią, kantorem i kuchnią są trzy lub cztery kondygnacje spichrzowe; wolno stojące spichrze nad rzeką miały tę samą formę szczytową, a od domów różniły się głównie mniejszymi oknami.' }, 'MHS'),
       vI('ventilation', { en:'Between party walls only the two short fronts open: the deep plan is lit and aired through the street and the yard, and the tall stair-hall draws the air up.', pl:'Między ścianami sąsiadów otwierają się tylko dwa krótkie fronty: głęboki rzut jest oświetlany i przewietrzany od ulicy i od podwórza, a wysoka sień ze schodami ciągnie powietrze ku górze.' }, 'INF')
     ] }),
 
@@ -32993,7 +33009,11 @@ const PL_BIB = [
       vRoofN(null, { en:'hidden behind the attic: single or butterfly slopes', pl:'ukryty za attyką: pulpitowy lub motylkowy' }, [0, 1], 'ORM'),
       vWall({ en:'plaster, painted', pl:'tynk, malowany' }, ['plaster'], 'ZAM'),
       vI('site', { en:'The arcade makes the ground floor a covered street round the square: shade in summer, shelter from snow and rain, and the shop opened onto it.', pl:'Podcienie czyni z przyziemia zadaszoną ulicę wokół rynku: cień latem, osłona przed śniegiem i deszczem, a sklep otwarty ku niemu.' }, 'GOR'),
-      vI('roof', { en:'The attic parapet stops fire passing from roof to roof along the row and hides the low roofs that drain inward.', pl:'Attyka zatrzymuje ogień przechodzący z dachu na dach wzdłuż pierzei i ukrywa niskie dachy odwadniane do środka.' }, 'ORM')
+      vI('roof', { en:'The attic parapet stops fire passing from roof to roof along the row and hides the low roofs that drain inward.', pl:'Attyka zatrzymuje ogień przechodzący z dachu na dach wzdłuż pierzei i ukrywa niskie dachy odwadniane do środka.' }, 'ORM'),
+      vI('site', { en:'Kraków, by the 15th century: most market-square houses of three levels — the vaulted cellar (the old hall, buried as the street rose 2–3 m), the ground floor for trade or reception with the hall split into passage and shop, the dwelling above; wooden outbuildings at the back of the lot reached by timber galleries along the boundary walls.',
+        pl:'Kraków, do XV w.: większość domów rynkowych trzykondygnacyjna — sklepiona piwnica (dawna sień, zasypana, gdy poziom ulicy podniósł się o 2–3 m), parter handlowy lub reprezentacyjny z sienią podzieloną na przejście i sklep, mieszkanie na piętrze; z tyłu działki drewniane oficyny połączone gankami wzdłuż murów granicznych.' }, 'MHC'),
+      vI('site', { en:'Poznań: the square of about 140 m a side cut into narrow lots; brick arcades came in the early 16th century and the town then required them of every house. The Herring Stalls (15th century) stand on lots only 2.5–2.8 m wide and about 6.6 m deep.',
+        pl:'Poznań: rynek o boku ok. 140 m podzielony na wąskie działki; murowane podcienia pojawiły się na początku XVI w., a miasto nakazało je potem wszystkim domom. Domki budnicze (XV w.) stoją na działkach szerokich zaledwie na 2,5–2,8 m i głębokich na ok. 6,6 m.' }, 'MHP')
     ] }),
 
   'pl-dom-rynkowy':T({
@@ -33012,6 +33032,8 @@ const PL_BIB = [
       vWall({ en:'logs, boarded or whitewashed', pl:'bale, oszalowane lub bielone' }, ['logs', 'timber', 'whitewash'], 'LAN'),
       vRoofFin({ en:'shingle, later sheet metal', pl:'gont, później blacha' }, ['shingle'], 'LAN'),
       vI('site', { en:'The houses together made the market’s frontage — 50 to over 200 m of continuous arcade, each house shaped by its own carpenter.', pl:'Domy razem tworzyły pierzeję rynku — od 50 do ponad 200 m nieprzerwanego podcienia, każdy dom ukształtowany przez własnego cieślę.' }, 'GOR'),
+      vI('site', { en:'Golub-Dobrzyń, the house “Pod Kapturem” (1771): one storey, partly over a cellar, of boarded logs and frame with a brick-filled gable; its arcade stands on three octagonal posts with the entrance beneath; inside one space with smaller rooms that could be partitioned off. The only timber arcaded house left in the town.',
+        pl:'Golub-Dobrzyń, dom „Pod Kapturem” (1771): parterowy, częściowo podpiwniczony, z oszalowanego zrębu i szkieletu, szczyt wypełniony cegłą; podcień na trzech ośmiobocznych słupach, wejście pod podcieniem; wnętrze jako jedna przestrzeń z mniejszymi, wydzielanymi izbami. Jedyny zachowany drewniany dom podcieniowy w mieście.' }, 'MHG'),
       vI('site', { en:'In Pruchnik three sides of the square kept their gable-arcaded wooden houses of the second half of the 19th century until the war.', pl:'W Pruchniku trzy pierzeje rynku zachowały do wojny drewniane domy z podcieniami szczytowymi z drugiej połowy XIX w.' }, 'WOL')
     ] }),
 
@@ -33089,9 +33111,31 @@ const PL_BIB = [
     ] })
   });
 
+  Object.assign(VERN_TYPES, {
+  'pl-dom-dlugosza':T({
+    name:{ en:'Gothic brick canons’ house (the House of Długosz, Wiślica)', pl:'Gotycki murowany dom kanoników (Dom Długosza w Wiślicy)' },
+    where:{ en:'Wiślica, beside the collegiate church — founded by the chronicler Jan Długosz, 1460–1467', pl:'Wiślica, przy kolegiacie — fundacja kronikarza Jana Długosza, 1460–1467' },
+    summary:{ en:'A long house of brick in Flemish bond on a stone base, limestone at the corners and gables, built for the vicars and canons of the collegiate church: an elongated rectangle of 12.1 × 34.7 m, a basement, two floors, the roof between two triangular gables on the short sides filled with stone-framed blind arcades. Below, a passage lobby with two kitchens to the east and eight cells off a long corridor to the west; above, the refectory hall and two smaller rooms; stairs in the thickness of the wall. Burnt in 1471 and repaired; later changes only widened windows and split rooms.',
+      pl:'Długi dom z cegły w wątku flamandzkim na kamiennym cokole, z wapieniem w narożnikach i szczytach, wzniesiony dla wikariuszy i kanoników kolegiaty: wydłużony prostokąt 12,1 × 34,7 m, piwnica, dwie kondygnacje, dach między dwoma trójkątnymi szczytami od krótszych boków, wypełnionymi blendami w kamiennych obramieniach. W przyziemiu sień przejazdowa, na wschód dwie kuchnie, na zachód osiem cel przy długim korytarzu; na piętrze refektarz i dwie mniejsze izby; schody w grubości muru. Spalony w 1471 r. i odnowiony; późniejsze zmiany ograniczyły się do poszerzenia okien i podziału izb.' },
+    model:{ L:34.7, D:12.1, fl:2, fh:3.2, rot:180, form:'rect', chimFam:'kamienny', roof:{ n:2, th:50, bei:0.2 },
+      open:{ S:vOpen([W(0.08, 0.04), W(0.2, 0.04), W(0.32, 0.04), D(0.5, 0.05), W(0.68, 0.04), W(0.8, 0.04), W(0.92, 0.04)], 0.08, 0.9, 1.6), N:vOpen([W(0.15, 0.04), W(0.35, 0.04), W(0.65, 0.04), W(0.85, 0.04)], 0.06), E:vOpen([W(0.5, 0.12)], 0.03), W:vOpen([W(0.5, 0.12)], 0.03) },
+      render:{ en:'brick walls, tile roof, timber door', pl:'ściany ceglane, dach z dachówki, drewniane drzwi' },
+      walls:{ en:'brick in Flemish bond with dark-burnt headers, on a stone base; limestone dressings', pl:'cegła w wątku flamandzkim z zendrówką, na kamiennym cokole; detal z wapienia' } },
+    feats:[
+      vN('site', { en:'Plan length', pl:'Długość rzutu' }, '34.7 m', () => MASS.L, 33, 36.5, 'm', 'MHW'),
+      vN('site', { en:'Plan width', pl:'Szerokość rzutu' }, '12.1 m', () => MASS.D, 11.5, 12.7, 'm', 'MHW'),
+      vFloors({ en:'2 and the basement', pl:'2 i piwnica' }, 2, 2, 'MHW'),
+      vRoofN(null, { en:'two slopes between triangular gables on the short sides', pl:'dwuspadowy między trójkątnymi szczytami od krótszych boków' }, [2], 'MHW'),
+      vPitch({ en:'steep Gothic roof', pl:'stromy dach gotycki' }, 45, 58, 'INF'),
+      vWall({ en:'brick on a stone base', pl:'cegła na kamiennym cokole' }, ['brick', 'stone'], 'MHW'),
+      vI('site', { en:'One long corridor serves eight cells in a row: each cell has one outside wall and its own window, the kitchens are grouped at the other end.', pl:'Jeden długi korytarz obsługuje osiem cel w rzędzie: każda ma jedną ścianę zewnętrzną i własne okno, kuchnie zgrupowane na drugim końcu.' }, 'MHW'),
+      vI('openings', { en:'The original windows were small; early-modern work widened them — the window sizes here are a teaching inference.', pl:'Pierwotne okna były małe; prace nowożytne je poszerzyły — wielkości okien są tu inferencją dydaktyczną.' }, 'MHW')
+    ] })
+  });
   Object.assign(VERN_DIST, {
+    'pl-dom-dlugosza':['Świętokrzyskie'],
     'pl-kamienica-gdanska':['Pomorskie', 'Kujawsko-pomorskie', 'Warmińsko-mazurskie'], 'pl-kamienica-attykowa':['Lubelskie', 'Małopolskie', 'Świętokrzyskie', 'Podkarpackie'],
-    'pl-dom-rynkowy':['Małopolskie', 'Podkarpackie', 'Lubelskie', 'Podlaskie'], 'pl-dom-tkacza':['Łódzkie'], 'pl-familok':['Śląskie', 'Łódzkie'],
+    'pl-dom-rynkowy':['Małopolskie', 'Podkarpackie', 'Lubelskie', 'Podlaskie', 'Kujawsko-pomorskie'], 'pl-dom-tkacza':['Łódzkie'], 'pl-familok':['Śląskie', 'Łódzkie'],
     'pl-swidermajer':['Mazowieckie'], 'pl-willa-zakopianska':['Małopolskie'] });
   ['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-dom-rynkowy', 'pl-familok'].forEach(k => VICON_URBAN.push(k));
 
@@ -33130,13 +33174,14 @@ const PL_BIB = [
   Object.assign(VM_CHIM_OWN, {
     'pl-kamienica-gdanska':{ kind:'box', u:0.5, v:0.7, h:1.4 }, 'pl-kamienica-attykowa':{ kind:'box', u:0.5, v:0.6, h:1.0 },
     'pl-dom-rynkowy':{ kind:'box', u:0.55, v:0.5, h:1.2 }, 'pl-dom-tkacza':{ kind:'box', u:0.55, v:0.5, h:1.2 },
-    'pl-familok':{ kind:'box', u:0.25, v:0.5, h:1.2 }, 'pl-swidermajer':{ kind:'box', u:0.5, v:0.5, h:1.4 }, 'pl-willa-zakopianska':{ kind:'gran', u:0.5, v:0.5, h:1.6 } });
+    'pl-familok':{ kind:'box', u:0.25, v:0.5, h:1.2 }, 'pl-dom-dlugosza':{ kind:'box', u:0.3, v:0.5, h:1.2 }, 'pl-swidermajer':{ kind:'box', u:0.5, v:0.5, h:1.4 }, 'pl-willa-zakopianska':{ kind:'gran', u:0.5, v:0.5, h:1.6 } });
 
   /* the towns: a site within reach of one is offered its town houses first, the region's farmhouse after */
   const TOWNS = [
     ['Gdańsk', 54.352, 18.648, 9, ['pl-kamienica-gdanska']], ['Toruń', 53.010, 18.605, 6, ['pl-kamienica-gdanska']], ['Elbląg', 54.156, 19.404, 5, ['pl-kamienica-gdanska']],
     ['Chełmno', 53.349, 18.424, 3, ['pl-kamienica-gdanska']], ['Grudziądz', 53.484, 18.754, 4, ['pl-kamienica-gdanska']], ['Bydgoszcz', 53.123, 18.008, 8, ['pl-kamienica-gdanska']],
-    ['Szczecin', 53.428, 14.553, 10, ['pl-kamienica-gdanska']], ['Olsztyn', 53.778, 20.480, 6, ['pl-kamienica-gdanska']], ['Wrocław', 51.110, 17.032, 10, ['pl-kamienica-gdanska', 'pl-familok']],
+    ['Szczecin', 53.428, 14.553, 10, ['pl-kamienica-gdanska']], ['Stargard', 53.336, 15.049, 4, ['pl-kamienica-gdanska']],
+    ['Golub-Dobrzyń', 53.111, 19.052, 2.5, ['pl-dom-rynkowy', 'pl-kamienica-gdanska']], ['Wiślica', 50.349, 20.674, 2, ['pl-dom-dlugosza', 'pl-dom-rynkowy']], ['Olsztyn', 53.778, 20.480, 6, ['pl-kamienica-gdanska']], ['Wrocław', 51.110, 17.032, 10, ['pl-kamienica-gdanska', 'pl-familok']],
     ['Poznań', 52.408, 16.934, 10, ['pl-kamienica-gdanska', 'pl-kamienica-attykowa']], ['Opole', 50.668, 17.923, 6, ['pl-kamienica-gdanska', 'pl-familok']],
     ['Zamość', 50.717, 23.253, 4, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']], ['Kazimierz Dolny', 51.321, 21.948, 3, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']],
     ['Lublin', 51.248, 22.568, 8, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']], ['Sandomierz', 50.682, 21.749, 4, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']],
@@ -33162,8 +33207,8 @@ const PL_BIB = [
     return o; };
 
   ARCH_BIB.push({ r:{ en:'The towns — burgher, market, workers’ and resort houses', pl:'Miasta — kamienice, domy rynkowe, robotnicze i letniskowe' },
-    types:['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-dom-rynkowy', 'pl-dom-tkacza', 'pl-familok', 'pl-swidermajer', 'pl-willa-zakopianska'],
-    refs:['GDM', 'PRZ2', 'ZAM', 'ORM', 'GOR', 'KAL', 'WOL', 'LAN', 'ZGI', 'ZGA', 'NIK', 'ERI', 'KSM', 'SWI', 'SWO', 'ZAK', 'ZAH'].map(k => VERN_SRC[k].cite) });
+    types:['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-dom-rynkowy', 'pl-dom-tkacza', 'pl-familok', 'pl-swidermajer', 'pl-willa-zakopianska', 'pl-dom-dlugosza'],
+    refs:['GDM', 'PRZ2', 'MHT', 'MHS', 'MHC', 'MHP', 'MHG', 'MHW', 'ZAM', 'ORM', 'GOR', 'KAL', 'WOL', 'LAN', 'ZGI', 'ZGA', 'NIK', 'ERI', 'KSM', 'SWI', 'SWO', 'ZAK', 'ZAH'].map(k => VERN_SRC[k].cite) });
 })();
 vDist = k => VERN_TYPES[k] ? (VERN_DIST[k] || []) : [];
 vDistTxt = k => { const d = vDist(k); if (!d.length) return ''; return (d.length > 1 ? VL({ en:'Voivodeships: ', pl:'Województwa: ' }) : VL({ en:'Voivodeship: ', pl:'Województwo: ' })) + d.join(', '); };
