@@ -971,7 +971,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.179.0',
+  version:     '1.180.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -23990,6 +23990,8 @@ function vmChimOf(k, wm) {
 /** The Roof tab's family for an archetype's chimney: the stone stack of the mountains, else its region's own. */
 function vmChimFam(k, ch) {
   const d = typeof vDist === 'function' ? vDist(k) : [];
+  const own0 = VERN_TYPES[k] && VERN_TYPES[k].model && VERN_TYPES[k].model.chimFam;   // a type whose source names its chimney
+  if (own0) return own0;
   if (ch.kind === 'gran') return 'kamienny';
   const own = ((CHIMNEY_NUT[d[0]] || {}).own || []).filter(f => f !== 'dymnik');
   if (ch.kind === 'ale') return own.find(f => ['komorowy', 'baba', 'arkadowy'].indexOf(f) >= 0) || 'komorowy';
@@ -32298,7 +32300,9 @@ const PL_SRC = {
   KLO:{ tag:'Kloeppel', cite:'Kloeppel, O. (1920s). Klasyfikacja domów podcieniowych Żuław — relayed in surveys of the Vistula delta arcaded houses.' },
   PRZ:{ tag:'Domy przysłupowe', cite:'Domy przysłupowe Dolnego Śląska i Łużyc (Umgebindehaus): izba zrębowa obwiedziona przysłupami, piętro w konstrukcji ryglowej — e.g. the Bogatynia group.' },
   MWM:{ tag:'Muzeum Wsi Mazowieckiej', cite:'Muzeum Wsi Mazowieckiej w Sierpcu.' },
-  GPE:{ tag:'Górnośląski Park Etnograficzny', cite:'Muzeum „Górnośląski Park Etnograficzny w Chorzowie” — zespoły Beskidu Śląskiego i Żywieckiego.' }
+  GPE:{ tag:'Górnośląski Park Etnograficzny', cite:'Muzeum „Górnośląski Park Etnograficzny w Chorzowie” — zespoły Beskidu Śląskiego i Żywieckiego.' },
+  MWOK:{ tag:'Muzeum Wsi Opolskiej', cite:'Muzeum Wsi Opolskiej w Opolu-Bierkowicach — chałupy z Kozub (1850), z Dąbrówki Dolnej (1827) i ze Sternalic (1859): karty obiektów.', url:'https://muzeumwsiopolskiej.pl/qr-code-chalupa-z-kozub-1850-r/' },
+  KUJ:{ tag:'Chałupa kujawska, rys. 28–29', cite:'Chałupa kujawska: Sudragi, pow. Sierpc (typ dwudzielny) i Kępa Niemiecka, pow. Płock, ok. 1830 r. (typ kolonijny) — rys. 28–29 i tekst, s. 34–35, wraz z mapą „Regionalne typy chałup” (23 typy), w opracowaniu budownictwa ludowego udostępnionym przez autora kursu (pełny opis bibliograficzny do uzupełnienia).' }
 };
 
 /* the house types, after the ethnographic map of Poland */
@@ -32426,7 +32430,8 @@ const PL_TYPES = {
       vPitch({ en:'thatch', pl:'strzecha' }, 42, 52, 'INF'),
       vWall({ en:'whitewashed', pl:'bielone' }, ['whitewash', 'logs', 'earth'], 'BAL'),
       vRoofFin({ en:'thatch', pl:'strzecha' }, ['thatch'], 'POK'),
-      vI('visualization', { en:'Outside walls were most often white or light blue, sometimes yellow or green.', pl:'Ściany zewnętrzne najczęściej białe lub błękitne, niekiedy żółte i zielone.' }, 'TRO')
+      vI('visualization', { en:'Outside walls were most often white or light blue, sometimes yellow or green.', pl:'Ściany zewnętrzne najczęściej białe lub błękitne, niekiedy żółte i zielone.' }, 'TRO'),
+      vI('site', { en:'The plan most often two rooms deep: three rooms meet at their corners round the chimney set in the hall, so one stack warms them all.', pl:'Przeważa układ dwutraktowy: trzy izby stykają się narożnikami przy kominie ustawionym w sieni, więc jeden komin ogrzewa je wszystkie.' }, 'KUJ')
     ] },
 
   'pl-kurpiowska':{ region:'poland',
@@ -32699,6 +32704,62 @@ const PL_TYPES = {
       vI('site', { en:'House, threshing floor, stable and barn in one row under one roof.', pl:'Mieszkanie, boisko, stajnia i stodoła w jednym rzędzie pod jednym dachem.' }, 'REI'),
       vWall({ en:'logs', pl:'bale' }, ['logs', 'timber'], 'MBL'),
       vRoofFin({ en:'thatch until 1947, shingle from the 19th century', pl:'strzecha do 1947 r., gont od XIX wieku' }, ['thatch', 'shingle'], 'GOS')
+    ] },
+
+  'pl-gornoslaska':{ region:'poland',
+    name:{ en:'Upper Silesian log cottage', pl:'Chałupa górnośląska' },
+    where:{ en:'Upper Silesia and the Opole country — the Oder plain, the Opole and Gliwice forests', pl:'Górny Śląsk i Opolszczyzna — dolina Odry, lasy opolskie i gliwickie' },
+    summary:{ en:'A single-storey log cottage (zrąb) of a forested region, under a two-slope roof, often with its gables cut back into half-hips (naczółki); thatch, later shingle. The hall (sień) in the middle, sometimes as wide as the house and holding the chimney, gives on two living rooms (izby) and the chambers (komory). Later houses added a farm part of timber frame under the same roof.',
+      pl:'Parterowa chałupa zrębowa regionu leśnego pod dachem dwuspadowym, często ze szczytami ściętymi w naczółki; strzecha, później gont. Pośrodku sień, niekiedy na całą szerokość domu i z kominem, prowadzi do dwóch izb i komór. Późniejsze domy dostawiały pod tym samym dachem część gospodarczą w konstrukcji ryglowej.' },
+    model:{ L:13, D:7.5, fl:1, fh:2.5, rot:180, form:'rect', roof:{ n:2, th:45, bei:0.4 },
+      open:{ S:vOpen([W(0.16, 0.1), W(0.33, 0.1), D(0.5, 0.1), W(0.67, 0.1), W(0.84, 0.1)], 0.08, 0.9, 1.6), N:vOpen([W(0.5, 0.1)], 0.03), E:vOpen([W(0.35, 0.16), W(0.65, 0.16)], 0.05), W:{ wwr:0.02, units:vOff() } },
+      render:{ en:'log walls, shingle roof, timber door', pl:'ściany z bali, dach gontowy, drewniane drzwi' },
+      walls:{ en:'logs (zrąb)', pl:'zrąb' } },
+    feats:[
+      vFloors({ en:'1', pl:'1' }, 1, 1, 'MWOK'),
+      vRoofN(null, { en:'two slopes, often with half-hips', pl:'dwuspadowy, często z naczółkami' }, [2, 3], 'MWOK'),
+      vPitch({ en:'thatch, later shingle', pl:'strzecha, później gont' }, 42, 50, 'INF'),
+      vWall({ en:'logs', pl:'zrąb' }, ['logs', 'timber'], 'MWOK'),
+      vRoofFin({ en:'straw thatch, later shingle', pl:'strzecha słomiana, później gont' }, ['thatch', 'shingle'], 'MWOK'),
+      vI('site', { en:'Hall in the middle, two living rooms and the chambers on either side (Kozub, 1850).', pl:'Sień pośrodku, po bokach dwie izby i komory (Kozuby, 1850).' }, 'MWOK')
+    ] },
+
+  'pl-kujawska-dwudzielna':{ region:'poland',
+    name:{ en:'Kuyavian twin cottage (two dwellings)', pl:'Chałupa kujawska dwudzielna (dwurodzinna)' },
+    where:{ en:'Kuyavia and the Sierpc country — Sudragi, Sierpc county', pl:'Kujawy i ziemia sierpecka — Sudragi, pow. Sierpc' },
+    summary:{ en:'Two separate two-room dwellings under one thatched roof, entered from the long side, with one chimney in the middle: a chamber chimney (komin komorowy) wide enough to take the hearths of all four rooms. The plan points to the manor farm of the enfranchisement period, which housed its labourers in pairs. The ridge was carefully protected against the wind.',
+      pl:'Dwa osobne mieszkania dwuizbowe pod jedną strzechą, wejścia od dłuższego boku, jeden komin pośrodku — komin komorowy, który pozwalał podłączyć paleniska z czterech izb. Układ wskazuje na związek chałupy z gospodarstwem folwarcznym z okresu uwłaszczenia. Kalenica starannie zabezpieczona.' },
+    model:{ L:13, D:8.5, fl:1, fh:2.4, rot:180, form:'rect', chimFam:'komorowy', roof:{ n:2, th:50, bei:0.4 },
+      open:{ S:vOpen([W(0.2, 0.1), D(0.5, 0.1), W(0.8, 0.1)], 0.07, 0.9, 1.6), N:vOpen([W(0.2, 0.1), D(0.5, 0.1), W(0.8, 0.1)], 0.07, 0.9, 1.6), E:vOpen([W(0.5, 0.18)], 0.03), W:vOpen([W(0.5, 0.18)], 0.03) },
+      render:{ en:'log walls, thatch roof, timber door', pl:'ściany z bali, strzecha, drewniane drzwi' },
+      walls:{ en:'logs on a stone footing', pl:'zrąb na podmurówce kamiennej' } },
+    feats:[
+      vFloors({ en:'1', pl:'1' }, 1, 1, 'KUJ'),
+      vRoofN(null, { en:'two slopes, thatch', pl:'dwuspadowy, strzecha' }, [2], 'KUJ'),
+      vPitch({ en:'thatch', pl:'strzecha' }, 45, 55, 'INF'),
+      vWall({ en:'logs', pl:'zrąb' }, ['logs', 'timber'], 'KUJ'),
+      vRoofFin({ en:'thatch', pl:'strzecha' }, ['thatch'], 'KUJ'),
+      vI('site', { en:'Two dwellings of two rooms each, back to back across the chimney: four hearths share one flue, which keeps the heat in the middle of the house.', pl:'Dwa mieszkania po dwie izby, plecami do komina: cztery paleniska dzielą jeden przewód, a ciepło zostaje w środku domu.' }, 'KUJ')
+    ] },
+
+  'pl-kolonijna':{ region:'poland',
+    name:{ en:'Colonial long house of the Vistula valley (house and farm under one roof)', pl:'Chałupa kolonijna nadwiślańska (dom i część inwentarska pod jednym dachem)' },
+    where:{ en:'The flood plain of the middle Vistula — Rudak near Toruń (1752), Słońsk near Ciechocinek, Kępa Niemiecka in Płock county (about 1830), the Gostynin country', pl:'Zalewowe tereny środkowej Wisły — Rudak pod Toruniem (1752), Słońsk pod Ciechocinkiem, Kępa Niemiecka w pow. płockim (ok. 1830), ziemia gostynińska' },
+    summary:{ en:'The house of the settlers of the Vistula flood plain, built into the first half of the 19th century: a dwelling two rooms deep (dwutraktowa) with several rooms, joined under one long thatched roof to the livestock part. The large span gives a deep plan and a high roof; the chimney stands in the hall.',
+      pl:'Dom osadników zalewowych terenów Wisły, stawiany do pierwszej połowy XIX wieku: dwutraktowa, wieloizbowa część mieszkalna połączona wspólnym długim dachem krytym strzechą z częścią inwentarską. Duża rozpiętość daje głęboki rzut i wysoki dach; komin stoi w sieni.' },
+    model:{ L:28, D:9, fl:1, fh:2.5, rot:180, form:'rect', roof:{ n:2, th:45, bei:0.5 },
+      open:{ S:vOpen([W(0.06, 0.03), W(0.14, 0.03), D(0.24, 0.03), W(0.33, 0.03), W(0.42, 0.03), D(0.6, 0.05), D(0.82, 0.08)], 0.05, 0.9, 1.6), N:vOpen([W(0.12, 0.04), W(0.3, 0.04)], 0.02), E:{ wwr:0.02, units:vOff() }, W:vOpen([W(0.35, 0.14), W(0.65, 0.14)], 0.04) },
+      render:{ en:'log walls, thatch roof, timber door', pl:'ściany z bali, strzecha, drewniane drzwi' },
+      walls:{ en:'logs, the farm end boarded', pl:'zrąb, część inwentarska szalowana' } },
+    feats:[
+      vFloors({ en:'1', pl:'1' }, 1, 1, 'KUJ'),
+      vN('site', { en:'Plan length', pl:'Długość rzutu' }, { en:'house and livestock part in one row', pl:'mieszkanie i część inwentarska w jednym rzędzie' }, () => MASS.L, 22, 36, 'm', 'INF'),
+      vN('site', { en:'Plan width', pl:'Szerokość rzutu' }, { en:'two rooms deep', pl:'dwutraktowy' }, () => MASS.D, 8, 11, 'm', 'INF'),
+      vRoofN(null, { en:'two slopes, the gable sometimes half-hipped', pl:'dwuspadowy, szczyt niekiedy z naczółkiem' }, [2, 3], 'KUJ'),
+      vPitch({ en:'thatch', pl:'strzecha' }, 42, 50, 'INF'),
+      vWall({ en:'logs', pl:'zrąb' }, ['logs', 'timber'], 'KUJ'),
+      vRoofFin({ en:'thatch', pl:'strzecha' }, ['thatch'], 'KUJ'),
+      vI('site', { en:'The livestock part closes one end of the house: its warmth and its mass buffer the dwelling, which keeps its windows to the yard.', pl:'Część inwentarska zamyka jeden koniec domu: jej ciepło i masa osłaniają mieszkanie, które ma okna od podwórza.' }, 'INF')
     ] }
 };
 
@@ -32776,7 +32837,8 @@ const PL_SUP = {
 const PL_DIST = {
   'pl-zachodniopomorska':['Zachodniopomorskie'], 'pl-kaszubska':['Pomorskie'], 'pl-borowiacka':['Pomorskie', 'Kujawsko-pomorskie'],
   'pl-warminska':['Warmińsko-mazurskie', 'Pomorskie'], 'pl-mazurska':['Warmińsko-mazurskie'], 'pl-lubuska':['Lubuskie'],
-  'pl-kujawska':['Kujawsko-pomorskie'], 'pl-kurpiowska':['Mazowieckie', 'Podlaskie'], 'pl-wielkopolska':['Wielkopolskie'],
+  'pl-kujawska':['Kujawsko-pomorskie'], 'pl-kujawska-dwudzielna':['Kujawsko-pomorskie', 'Mazowieckie'], 'pl-kolonijna':['Kujawsko-pomorskie', 'Mazowieckie'],
+  'pl-gornoslaska':['Opolskie', 'Śląskie'], 'pl-kurpiowska':['Mazowieckie', 'Podlaskie'], 'pl-wielkopolska':['Wielkopolskie'],
   'pl-lowicka':['Łódzkie', 'Mazowieckie'], 'pl-podlaska':['Podlaskie'], 'pl-dolnoslaska':['Dolnośląskie'],
   'pl-opoczynska':['Łódzkie', 'Świętokrzyskie'], 'pl-kielecka':['Świętokrzyskie'], 'pl-lubelska':['Lubelskie'],
   'pl-zywiecka':['Śląskie'], 'pl-krakowska':['Małopolskie'], 'pl-rzeszowska':['Podkarpackie'],
@@ -32806,17 +32868,17 @@ const PL_REGION = { key:'poland', name:{ en:'Polish vernacular', pl:'Budownictwo
       else if (lo >= 20.4 && la < 49.8) { cand = ['pl-sadecka', 'pl-krakowska', 'pl-lemkowska']; band = { en:'The Sącz basin', pl:'Sądecczyzna' }; }
       else cand = ['pl-krakowska', 'pl-sadecka', 'pl-rzeszowska'];
     } else if (v === 'Podkarpackie') cand = la < 49.6 ? ['pl-lemkowska', 'pl-rzeszowska', 'pl-sadecka'] : ['pl-rzeszowska', 'pl-lubelska', 'pl-krakowska'];
-    else if (v === 'Śląskie') cand = la < 49.85 ? ['pl-zywiecka', 'pl-krakowska', 'pl-orawska'] : ['pl-krakowska', 'pl-zywiecka', 'pl-dolnoslaska'];
-    else if (v === 'Opolskie') cand = ['pl-dolnoslaska', 'pl-krakowska', 'pl-wielkopolska'];
+    else if (v === 'Śląskie') cand = la < 49.85 ? ['pl-zywiecka', 'pl-gornoslaska', 'pl-orawska'] : lo < 19.2 ? ['pl-gornoslaska', 'pl-krakowska', 'pl-zywiecka'] : ['pl-krakowska', 'pl-gornoslaska', 'pl-zywiecka'];
+    else if (v === 'Opolskie') cand = ['pl-gornoslaska', 'pl-dolnoslaska', 'pl-krakowska'];
     else if (v === 'Dolnośląskie') cand = ['pl-dolnoslaska', 'pl-lubuska', 'pl-wielkopolska'];
     else if (v === 'Lubuskie') cand = ['pl-lubuska', 'pl-wielkopolska', 'pl-zachodniopomorska'];
     else if (v === 'Wielkopolskie') cand = lo > 18.0 ? ['pl-wielkopolska', 'pl-kujawska', 'pl-lowicka'] : ['pl-wielkopolska', 'pl-lubuska', 'pl-kujawska'];
     else if (v === 'Zachodniopomorskie') cand = ['pl-zachodniopomorska', 'pl-lubuska', 'pl-kaszubska'];
     else if (v === 'Pomorskie') { if (lo > 18.7) { cand = ['pl-warminska', 'pl-kaszubska', 'pl-borowiacka']; band = { en:'Żuławy', pl:'Żuławy' }; } else if (la < 53.95) { cand = ['pl-borowiacka', 'pl-kaszubska', 'pl-kujawska']; band = { en:'Tuchola Forest', pl:'Bory Tucholskie' }; } else { cand = ['pl-kaszubska', 'pl-borowiacka', 'pl-zachodniopomorska']; band = { en:'Kashubia', pl:'Kaszuby' }; } }
-    else if (v === 'Kujawsko-pomorskie') cand = la > 53.4 ? ['pl-borowiacka', 'pl-kujawska', 'pl-kaszubska'] : ['pl-kujawska', 'pl-wielkopolska', 'pl-borowiacka'];
+    else if (v === 'Kujawsko-pomorskie') { if (la > 53.4) cand = ['pl-borowiacka', 'pl-kujawska', 'pl-kaszubska']; else if (Math.abs(la - 52.95) < 0.2 && lo > 18.4 && lo < 19.1) { cand = ['pl-kolonijna', 'pl-kujawska', 'pl-kujawska-dwudzielna']; band = { en:'The Vistula valley', pl:'Dolina Wisły' }; } else cand = ['pl-kujawska', 'pl-kujawska-dwudzielna', 'pl-kolonijna']; }
     else if (v === 'Warmińsko-mazurskie') cand = lo < 20.7 ? ['pl-warminska', 'pl-mazurska'] : ['pl-mazurska', 'pl-warminska', 'pl-podlaska'];
     else if (v === 'Podlaskie') cand = lo < 21.95 && la < 53.5 ? ['pl-kurpiowska', 'pl-podlaska'] : ['pl-podlaska', 'pl-kurpiowska', 'pl-mazurska'];
-    else if (v === 'Mazowieckie') { if (la > 52.95 && lo > 20.9 && lo < 22.0) { cand = ['pl-kurpiowska', 'pl-podlaska', 'pl-lowicka']; band = { en:'Kurpie', pl:'Kurpie' }; } else cand = lo < 20.6 ? ['pl-lowicka', 'pl-kurpiowska', 'pl-kujawska'] : ['pl-lowicka', 'pl-podlaska', 'pl-lubelska']; }
+    else if (v === 'Mazowieckie') { if (la > 52.95 && lo > 20.9 && lo < 22.0) { cand = ['pl-kurpiowska', 'pl-podlaska', 'pl-lowicka']; band = { en:'Kurpie', pl:'Kurpie' }; } else if (lo < 20.3 && la > 52.35) { cand = ['pl-kujawska-dwudzielna', 'pl-kolonijna', 'pl-lowicka']; band = { en:'The Płock and Sierpc country', pl:'Ziemia płocka i sierpecka' }; } else cand = lo < 20.6 ? ['pl-lowicka', 'pl-kurpiowska', 'pl-kujawska'] : ['pl-lowicka', 'pl-podlaska', 'pl-lubelska']; }
     else if (v === 'Łódzkie') cand = la < 51.5 ? ['pl-opoczynska', 'pl-lowicka', 'pl-kielecka'] : ['pl-lowicka', 'pl-opoczynska', 'pl-wielkopolska'];
     else if (v === 'Świętokrzyskie') cand = ['pl-kielecka', 'pl-opoczynska', 'pl-krakowska'];
     else if (v === 'Lubelskie') cand = ['pl-lubelska', 'pl-podlaska', 'pl-rzeszowska'];
@@ -32844,8 +32906,8 @@ const PL_BIB = [
   { r:{ en:'The regional house types — surveys', pl:'Regionalne typy chałup — opracowania' }, types:Object.keys(PL_TYPES), refs:['POK', 'POK2', 'CIO', 'MOS', 'BAL', 'TRO'].map(k => PL_SRC[k].cite) },
   { r:{ en:'Pomerania, Kashubia, Warmia and the delta', pl:'Pomorze, Kaszuby, Warmia i Żuławy' }, types:['pl-kaszubska', 'pl-borowiacka', 'pl-warminska', 'pl-mazurska', 'pl-zachodniopomorska'], refs:['CIO39', 'KLO', 'WDZ', 'OLS', 'KLU'].map(k => PL_SRC[k].cite) },
   { r:{ en:'The Carpathians', pl:'Karpaty' }, types:['pl-podhalanska', 'pl-orawska', 'pl-sadecka', 'pl-lemkowska', 'pl-zywiecka'], refs:['REI', 'GOS1', 'GOS', 'OPE', 'SPE', 'MBL', 'GPE'].map(k => PL_SRC[k].cite) },
-  { r:{ en:'The lowlands and uplands', pl:'Niziny i wyżyny' }, types:['pl-kurpiowska', 'pl-lowicka', 'pl-podlaska', 'pl-lubelska', 'pl-krakowska', 'pl-rzeszowska', 'pl-kielecka', 'pl-opoczynska', 'pl-kujawska', 'pl-wielkopolska'], refs:['KUR', 'MAU', 'PMK', 'SOC', 'MWL', 'ZAL', 'KOL', 'MWK', 'WPE', 'MWM'].map(k => PL_SRC[k].cite) },
-  { r:{ en:'Silesia and the Oder', pl:'Śląsk i Nadodrze' }, types:['pl-dolnoslaska', 'pl-lubuska'], refs:['PRZ', 'TRO', 'OCH'].map(k => PL_SRC[k].cite) },
+  { r:{ en:'The lowlands and uplands', pl:'Niziny i wyżyny' }, types:['pl-kurpiowska', 'pl-lowicka', 'pl-podlaska', 'pl-lubelska', 'pl-krakowska', 'pl-rzeszowska', 'pl-kielecka', 'pl-opoczynska', 'pl-kujawska', 'pl-kujawska-dwudzielna', 'pl-kolonijna', 'pl-wielkopolska'], refs:['KUR', 'MAU', 'PMK', 'SOC', 'MWL', 'ZAL', 'KOL', 'MWK', 'WPE', 'MWM', 'KUJ'].map(k => PL_SRC[k].cite) },
+  { r:{ en:'Silesia and the Oder', pl:'Śląsk i Nadodrze' }, types:['pl-dolnoslaska', 'pl-gornoslaska', 'pl-lubuska'], refs:['PRZ', 'TRO', 'OCH', 'MWOK'].map(k => PL_SRC[k].cite) },
   { r:{ en:'Support structures — the farm and the village', pl:'Obiekty towarzyszące — zagroda i wieś' }, types:Object.keys(PL_SUP), refs:['POK', 'POK2', 'MWM', 'KOL', 'MWL', 'MWK'].map(k => PL_SRC[k].cite) }
 ];
 
