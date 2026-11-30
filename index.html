@@ -971,7 +971,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.182.0',
+  version:     '1.182.1',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -21113,7 +21113,18 @@ function vIcon(key, size) {
     rail(P(L + 0.01, 0, 0.06), P(L + 0.01, Dd, 0.06), P(L + 0.01, 0, H - 0.06), P(L + 0.01, Dd, H - 0.06)); line(P(L + 0.01, 0, H / 2), P(L + 0.01, Dd, H / 2), oak, fw * 0.8);
     const ns = Math.max(2, Math.round(L / 1.0)), nd = Math.max(2, Math.round(Dd / 1.0));
     for (let k = 0; k <= ns; k++) { const u = k / ns * L; line(P(u, -0.01, 0), P(u, -0.01, H), oak, fw); if (k < ns && k % 2 === 0) line(P(u, -0.01, 0.06), P(u + L / ns, -0.01, H / 2), oak, fw * 0.8); }
-    for (let k = 0; k <= nd; k++) { const u = k / nd * Dd; line(P(L + 0.01, u, 0), P(L + 0.01, u, H), oak, fw); if (k < nd && k % 2 === 0) line(P(L + 0.01, u, 0.06), P(L + 0.01, u + Dd / nd, H / 2), oak, fw * 0.8); } }
+    for (let k = 0; k <= nd; k++) { const u = k / nd * Dd; line(P(L + 0.01, u, 0), P(L + 0.01, u, H), oak, fw); if (k < nd && k % 2 === 0) line(P(L + 0.01, u, 0.06), P(L + 0.01, u + Dd / nd, H / 2), oak, fw * 0.8); }
+    /* the gable triangle framed too: the verges, a collar rail at each loft floor, studs up to the slope, and crossed
+       braces in every other bay of each band — the rhombs of the Żuławy and Pomeranian gables */
+    if (zl.n === 2 && thl > 0) { const tg = Math.tan(thl), G = Dd / 2 * tg, tz = u => H + (Dd / 2 - Math.abs(u - Dd / 2)) * tg, X = L + 0.01;
+      line(P(X, 0, H), P(X, Dd / 2, H + G), oak, fw); line(P(X, Dd / 2, H + G), P(X, Dd, H), oak, fw);
+      const lv = [H]; for (let z = H + fh; z < H + G - 0.6; z += fh) lv.push(z);
+      lv.slice(1).forEach(z => { const ua = (z - H) / tg; line(P(X, ua, z), P(X, Dd - ua, z), oak, fw * 0.9); });
+      for (let k = 1; k < nd; k++) { const u = k / nd * Dd; if (tz(u) - H > 0.25) line(P(X, u, H), P(X, u, tz(u)), oak, fw * 0.9); }
+      lv.forEach((z0, j) => { const z1 = j + 1 < lv.length ? lv[j + 1] : null; if (z1 === null) return;
+        for (let k = 0; k < nd; k++) { const u0 = k / nd * Dd, u1 = (k + 1) / nd * Dd;
+          if ((k + j) % 2 || Math.min(tz(u0), tz(u1)) < z1 - 1e-6) continue;
+          line(P(X, u0, z0), P(X, u1, z1), oak, fw * 0.75); line(P(X, u1, z0), P(X, u0, z1), oak, fw * 0.75); } }); } }
   if (tex) { courses(P(0, 0, 0), P(L, 0, 0), P(L, 0, H), P(0, 0, H), H, tex[0], tex[1], 0.035); courses(P(L, 0, 0), P(L, Dd, 0), P(L, Dd, H), P(L, 0, H), H, tex[0], tex[1], 0.035);
     if (wk === 'timber') { ticks(P(0, 0, 0), P(L, 0, 0), P(L, 0, H), P(0, 0, H), L, 1.2, 'rgba(255,255,255,.45)', 0.05); }
     if (wk === 'stone') {
