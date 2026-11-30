@@ -971,7 +971,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.182.2',
+  version:     '1.183.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -20986,6 +20986,26 @@ function vNeighbours(m, L, Dd, H, zones, P, face, out) {
       face([P(cx - 0.35, -0.02, z + (dr ? 0.02 : 0.9)), P(cx + 0.35, -0.02, z + (dr ? 0.02 : 0.9)), P(cx + 0.35, -0.02, z + (dr ? 2.0 : 1.9)), P(cx - 0.35, -0.02, z + (dr ? 2.0 : 1.9))], '#8E887E', 0.02); }
     for (let i = i0; i < out.length; i++) out[i] = out[i].replace('<polygon ', '<polygon fill-opacity="0.22" stroke-opacity="0.55" ');
   };
+  /* a gable-front house (turned for the icon: its front is the east gable) stands with its neighbours north and south of it,
+     each with its own gable to the same street, which runs along the east */
+  const blockG = (ya, h) => {
+    const Wg = Math.max(3, Math.min(Dd * 0.8, 7)), yb = ya + Wg, yc = (ya + yb) / 2, wall = '#CFCAC0', roof = '#A8917F', i0 = out.length, zt = h + Wg / 2 * tn;
+    face([P(0, yb, 0), P(L, yb, 0), P(L, yb, h), P(0, yb, h)], wall, 0.03);
+    face([P(0, yc, zt), P(L, yc, zt), P(L, yb, h), P(0, yb, h)], roof, 0.03);
+    face([P(0, ya, 0), P(L, ya, 0), P(L, ya, h), P(0, ya, h)], wall, 0.03);
+    face([P(L, ya, 0), P(L, yb, 0), P(L, yb, h), P(L, yc, zt), P(L, ya, h)], wall, 0.03);
+    face([P(0, ya, h), P(L, ya, h), P(L, yc, zt), P(0, yc, zt)], roof, 0.03);
+    const fl = Math.max(1, Math.round(h / (m.fh || 2.8)));
+    for (let k = 0; k < fl; k++) for (let j = 0; j < 2; j++) { const cy = ya + Wg * (j ? 0.68 : 0.3), z = k * h / fl, dr = !k && !j;
+      face([P(L + 0.02, cy - 0.35, z + (dr ? 0.02 : 0.9)), P(L + 0.02, cy + 0.35, z + (dr ? 0.02 : 0.9)), P(L + 0.02, cy + 0.35, z + (dr ? 2.0 : 1.9)), P(L + 0.02, cy - 0.35, z + (dr ? 2.0 : 1.9))], '#8E887E', 0.02); }
+    for (let i = i0; i < out.length; i++) out[i] = out[i].replace('<polygon ', '<polygon fill-opacity="0.22" stroke-opacity="0.55" ');
+    return Wg;
+  };
+  if (m.gableFront) return {
+    street: () => face([P(L, -9, 0), P(L + 2.2, -9, 0), P(L + 2.2, Dd + 9, 0), P(L, Dd + 9, 0)], '#D6D3CC', 0.03),
+    west: () => blockG(Dd, H + 0.6),
+    east: () => { const Wg = Math.max(3, Math.min(Dd * 0.8, 7)); blockG(-Wg, Math.max(2.4, H - 0.6)); }
+  };
   return {
     street: () => face([P(-W - 1, -2.2, 0), P(L + W + 1, -2.2, 0), P(L + W + 1, 0, 0), P(-W - 1, 0, 0)], '#D6D3CC', 0.03),
     west: () => block(-W, H + 0.6),
@@ -21147,7 +21167,7 @@ function vIcon(key, size) {
     const gf = !!T.model.gableFront, len = gf ? Dd : L, deep = gf ? L : Dd;
     const w = Math.min(m.loggia.w, len - 1), lv = clamp(m.loggia.lv || 1, 1, fl);
     const x0 = m.loggia.at === undefined ? (len - w) / 2 : clamp(m.loggia.at * len - w / 2, 0.3, len - 0.3 - w);
-    return { x0, x1:x0 + w, lv, d:Math.min(m.loggia.d || 1.5, deep - 1.5), z0:(lv - 1) * fh, z1:lv * fh - 0.2, cols:m.loggia.cols || 0, fc:gf ? 'E' : 'S' };
+    return { x0, x1:x0 + w, lv, d:Math.min(m.loggia.d || 1.5, deep - 1.5), z0:(lv - 1) * fh, z1:lv * fh - 0.2, cols:m.loggia.cols || 0, fc:gf ? 'E' : 'S', arch:!!m.loggia.arch, pw:m.loggia.pier || 0.24 };
   })() : null;
   const bl = m.balc && fl >= 2 ? (() => {
     const w = Math.min(m.balc, L - 1), lv = clamp(m.balcLv || 2, 2, fl), z = fh * (lv - 1), d = 1.0;
@@ -21236,8 +21256,15 @@ function vIcon(key, size) {
       for (let k = 1; k < nb; k++) line(P(x0 + (x1 - x0) * k / nb, -0.04, z0), P(x0 + (x1 - x0) * k / nb, -0.04, z0 + gh), '#5E4126', 0.04);
       line(P(x0, -0.04, z0 + gh), P(x1, -0.04, z0 + gh), '#5E4126', 0.09); line(P(x0, -0.04, z0 + 0.06), P(x1, -0.04, z0 + 0.06), '#5E4126', 0.07);
     }
+    const hw = lg.pw / 2;
     for (let k = 1; k <= lg.cols; k++) { const cx = x0 + (x1 - x0) * k / (lg.cols + 1);
-      face([P(cx - 0.12, -0.05, z0), P(cx + 0.12, -0.05, z0), P(cx + 0.12, -0.05, z1), P(cx - 0.12, -0.05, z1)], vShade(wc, 1.05), 0.03); }
+      face([P(cx - hw, -0.05, z0), P(cx + hw, -0.05, z0), P(cx + hw, -0.05, z1), P(cx - hw, -0.05, z1)], vShade(wc, 1.05), 0.03); }
+    /* a masonry arcade: round arches spring from the piers, the spandrels in the wall's own render */
+    if (lg.arch) for (let k = 0; k <= lg.cols; k++) {
+      const ua = x0 + (x1 - x0) * k / (lg.cols + 1) + (k ? hw : 0), ub = x0 + (x1 - x0) * (k + 1) / (lg.cols + 1) - (k < lg.cols ? hw : 0), r = (ub - ua) / 2, zs = Math.max(z0 + 1.4, z1 - r), arc = [];
+      for (let i = 0; i <= 12; i++) { const a = Math.PI - Math.PI * i / 12; arc.push(P(ua + r + r * Math.cos(a), -0.05, Math.min(z1 + 0.14, zs + r * Math.sin(a)))); }
+      face([P(ua, -0.05, zs)].concat(arc, [P(ub, -0.05, zs), P(ub, -0.05, z1 + 0.14), P(ua, -0.05, z1 + 0.14)]), wc, 0.02);
+      for (let i = 0; i < arc.length - 1; i++) line(arc[i], arc[i + 1], vShade(wc, 0.7), 0.05); }
   }
   /* the balcony with its stair: timber slab on beam ends, balustered parapet, the stair a run of stone blocks */
   if (bl) {
@@ -21341,6 +21368,27 @@ function vIcon(key, size) {
       if ((n === 2 ? Dd / 2 : Dd) * Math.tan(th) > nh + 0.05) face([P(xe, 0, H), P(xe, Dd, H)].concat(top.slice(0, -1)), vShade(wc, 0.82));
     }
   });
+  /* the Polish attic (attyka) over a flat roof: a blind arcade along the parapet, pinnacles and round crests over it */
+  if (m.attyka && zl.n === 0) { const ph = zl.par && zl.par.on ? +zl.par.h || 0.6 : 0.25, n = Math.max(3, Math.round(L / 1.6)), dk = vShade(wc, 0.62);
+    for (let k = 0; k < n; k++) { const ua = (k + 0.18) / n * L, ub = (k + 0.82) / n * L, r = (ub - ua) / 2, zs = H + ph * 0.25, pts = [];
+      for (let i = 0; i <= 8; i++) { const a = Math.PI - Math.PI * i / 8; pts.push(P(ua + r + r * Math.cos(a), -0.03, Math.min(H + ph - 0.12, zs + ph * 0.35 + r * 0.6 * Math.sin(a)))); }
+      face([P(ua, -0.03, zs)].concat(pts, [P(ub, -0.03, zs)]), vShade(wc, 0.8), 0.02); }
+    for (let k = 0; k <= n; k++) { const u = k / n * L, w2 = 0.14, ht = 0.75;
+      face([P(u - w2, -0.03, H + ph), P(u + w2, -0.03, H + ph), P(u + w2 * 0.6, -0.03, H + ph + ht * 0.55), P(u, -0.03, H + ph + ht), P(u - w2 * 0.6, -0.03, H + ph + ht * 0.55)], dk, 0.02);
+      if (k < n) { const c = (k + 0.5) / n * L, r = Math.min(0.45, L / n * 0.28), pts = [];
+        for (let i = 0; i <= 8; i++) { const a = Math.PI - Math.PI * i / 8; pts.push(P(c + r * Math.cos(a), -0.03, H + ph + r * Math.sin(a))); }
+        face(pts, vShade(wc, 0.95), 0.02); } } }
+  /* the baroque street gable of the town house turned to the square: a curved and stepped front rising over its roof */
+  if (m.gable === 'baroque' && T.model.gableFront && zl.n === 2) { const G = Dd / 2 * Math.tan(thl), X = L + 0.03;
+    const half = [[0, 0], [0, 0.45], [0.06, 0.5], [0.12, 0.62 + 0.12 * G], [0.18, 0.3 * G], [0.22, 0.4 * G], [0.24, 0.48 * G], [0.24, 0.56 * G], [0.29, 0.6 * G], [0.33, 0.7 * G], [0.37, 0.82 * G], [0.4, 0.88 * G], [0.4, 0.95 * G], [0.45, G + 0.1], [0.5, G + 0.45]];
+    const prof = half.map(([u, z]) => [u * Dd, H + z]).concat(half.slice(0, -1).reverse().map(([u, z]) => [Dd - u * Dd, H + z]));
+    face([P(X - 0.01, 0, H), P(X - 0.01, Dd / 2, H + G), P(X - 0.01, Dd, H)], vShade(rc, 0.72), 0.02);
+    face(prof.map(([u, z]) => P(X, u, z)), vShade(wc, 0.86), 0.04);
+    line(P(X + 0.01, 0, H + 0.45), P(X + 0.01, Dd, H + 0.45), vShade(wc, 0.62), 0.09);
+    line(P(X + 0.01, 0.24 * Dd, H + 0.56 * G), P(X + 0.01, 0.76 * Dd, H + 0.56 * G), vShade(wc, 0.62), 0.07);
+    [[0.36, 0.2], [0.64, 0.2], [0.5, 0.62]].forEach(([u, zf]) => { const cx = u * Dd, z = H + zf * G + 0.3, w = Math.min(0.9, Dd * 0.12);
+      face([P(X + 0.02, cx - w / 2, z), P(X + 0.02, cx + w / 2, z), P(X + 0.02, cx + w / 2, z + w * 1.3), P(X + 0.02, cx - w / 2, z + w * 1.3)], '#3E4C57', 0.03); });
+    const top = P(X + 0.02, Dd / 2, H + G + 0.45); out.push('<circle cx="' + top[0].toFixed(2) + '" cy="' + (top[1] - 0.25).toFixed(2) + '" r="0.22" fill="' + vShade(wc, 0.7) + '"/>'); }
   /* the roof's height over a plan point, from the part it falls in */
   const roofZ = (x, y) => { const z = zones.find(q => x >= (q.f0 || 0) * L - 1e-6 && x <= (q.f1 === undefined ? 1 : q.f1) * L + 1e-6) || zones[0], t = (z.n === 0 ? 0 : z.th) * Math.PI / 180;
     const xa = (z.f0 || 0) * L, xb = (z.f1 === undefined ? 1 : z.f1) * L;
@@ -32987,6 +33035,9 @@ const PL_BIB = [
     GOR:{ tag:'Górak 1996', cite:'Górak, J. (1996). <i>Podcieniowa zabudowa miasteczek Lubelszczyzny</i>. Zamość.', url:'https://biblioteka.teatrnn.pl//Content/8753/Podcieniowa_zabudowa_miasteczek_Lubelszczyzny.pdf' },
     KAL:{ tag:'Kalinowski 1952', cite:'Kalinowski, W. (1952). On the wooden arcaded market houses of the southern Lublin land. <i>Ochrona Zabytków</i>, 5, 2(17), 111–116.', url:'https://cejsh.icm.edu.pl/cejsh/element/bwmeta1.element.desklight-01008071-ab81-4dd8-beeb-e78cd8dea7ca/c/Ochrona_Zabytkow-r1952-t5-n2__17_-s111-116.pdf' },
     WOL:{ tag:'Wolski 1953', cite:'Wolski, K. (1953). On the wooden gable-arcaded houses of the market of Pruchnik. <i>Ochrona Zabytków</i>, 6, 4(23), 206–210.', url:'https://bazhum.muzhp.pl/media/texts/ochrona-zabytkow/1953-tom-6-numer-4-23/ochrona_zabytkow-r1953-t6-n4_23-s206-210.pdf' },
+    JGS:{ tag:'Jelenia Góra — spacery', cite:'Jelenia Góra… spacery po mieście i wycieczki po najbliższej okolicy (guide). Jeleniogórska Biblioteka Cyfrowa.', url:'https://jbc.jelenia-gora.pl/Content/2675/Spacery_polski.pdf' },
+    JGN:{ tag:'Podcienia — Nasze Miasto', cite:'«Podcienia na jeleniogórskim rynku…». jeleniagora.naszemiasto.pl (after the Muzeum Karkonoskie: post-war, simplified rebuilding of houses of the second half of the 17th and early 18th century).', url:'https://jeleniagora.naszemiasto.pl/podcienia-na-jeleniogorskim-rynku-to-piekny-fragment/ar/c1-8344116' },
+    JGT:{ tag:'Plac Ratuszowy — UM Jelenia Góra', cite:'Urząd Miasta Jelenia Góra — turystyka. «Plac Ratuszowy».', url:'https://turystyka.jeleniagora.pl/content/plac-ratuszowy' },
     LAN:{ tag:'Godula-Węcławowicz — Lanckorona', cite:'Godula-Węcławowicz, R. «Lanckoroński pejzaż» (the wooden market town of Lanckorona, rebuilt after the fire of 1869).', url:'https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-e1fb9a17-01a2-46b6-b5a8-bc55e18ce9a0/c/GodulaWeclawowiczR_LanckoronskiPejzaz.pdf' },
     ZGI:{ tag:'Zgierz — Nowa Osada', cite:'Urząd Miasta Zgierza. «Spacer historyczny: Nowa Osada w Zgierzu» — the weavers’ settlement of 1821 and the Park Kulturowy Miasto Tkaczy (2003).', url:'https://miasto.zgierz.pl/sites/default/files/pliki/miasto/spacer-historyczny_nowa-osada-w-zgierzu_opis.pdf' },
     ZGA:{ tag:'Zgierz — craftsmen’s houses', cite:'«19th-Century Wooden Houses of Craftsmen from Zgierz – Precious Heritage or Troublesome Inheritance?». Wydawnictwo Uniwersytetu Łódzkiego.', url:'https://czasopisma.uni.lodz.pl/archaeo/article/view/6719' },
@@ -33007,7 +33058,7 @@ const PL_BIB = [
     summary:{ en:'A deep, narrow house of brick between party walls, its tall gable to the street on a lot of three windows’ width: the great hall (sień) in front with the stair, the rooms above, the store in the attic under the steep roof, the kitchen and the back house over the yard. In Gdańsk the entrance stands on a raised terrace — the przedproże — with stone slabs, balustrade and gargoyles, a place to sit and a step over the flooded street.',
       pl:'Głęboki, wąski dom ceglany między ścianami szczytowymi sąsiadów, wysoki szczyt zwrócony do ulicy, działka na trzy osie okien: wielka sień z przodu ze schodami, izby na piętrach, spichrz na strychu pod stromym dachem, kuchnia i dom zapleczny od podwórza. W Gdańsku wejście stoi na wyniesionym tarasie — przedprożu — z kamiennymi płytami, balustradą i rzygaczami: miejsce do siedzenia i stopień nad zalewaną ulicą.' },
     model:{ L:7, D:18, fl:4, fh:3.2, rot:180, form:'rect', roof:{ n:2, th:55, bei:0.1, divAxis:'y' },
-      open:{ S:vOpen([D(0.5, 0.2, [{ door:true }, { on:true }, { on:true }, { on:true }]), W(0.18, 0.16), W(0.82, 0.16)], 0.4),
+      open:{ S:vOpen([D(0.5, 0.2, [{ door:true }, { on:true, door:false }, { on:true, door:false }, { on:true, door:false }]), W(0.18, 0.16), W(0.82, 0.16)], 0.4),
         N:vOpen([W(0.3, 0.15), W(0.7, 0.15)], 0.25), E:{ wwr:0, units:vOff() }, W:{ wwr:0, units:vOff() } },
       render:{ en:'brick walls, tile roof, timber door', pl:'ściany ceglane, dach z dachówki, drewniane drzwi' },
       walls:{ en:'brick, the street front plastered or of glazed brick and stone dressings', pl:'cegła, fasada tynkowana lub z cegły glazurowanej z detalem kamiennym' } },
@@ -33028,10 +33079,10 @@ const PL_BIB = [
   'pl-kamienica-attykowa':T({
     name:{ en:'Arcaded town house with an attic parapet (attyka)', pl:'Kamienica podcieniowa z attyką' },
     where:{ en:'Zamość (the Armenian houses), Kazimierz Dolny, Lublin, Sandomierz, Kraków, Tarnów, Przemyśl, Krosno', pl:'Zamość (kamienice ormiańskie), Kazimierz Dolny, Lublin, Sandomierz, Kraków, Tarnów, Przemyśl, Krosno' },
-    summary:{ en:'The Renaissance house of the market squares: a plastered masonry house in a continuous row, an arcade (podcienie) at the ground floor where the merchants sold under cover, two storeys above, and the roof hidden behind a tall decorated parapet — the Polish attic (attyka) — that keeps fire from passing from roof to roof and gathers the rain to the inside slopes.',
+    summary:{ en:'The Renaissance house of the market squares — the Armenian houses of Zamość: a plastered masonry house in a continuous row, its eaves (not its gable) to the square, an arcade (podcienie) at the ground floor where the merchants sold under cover, two storeys above, and the roof hidden behind a tall decorated parapet — the Polish attic (attyka) — that keeps fire from passing from roof to roof and gathers the rain to the inside slopes.',
       pl:'Renesansowy dom rynków: tynkowana kamienica murowana w zwartej pierzei, w przyziemiu podcienie, pod którym kupcy handlowali pod dachem, dwa piętra wyżej, a dach ukryty za wysoką, zdobioną attyką — attyką polską — która nie przepuszcza ognia z dachu na dach i sprowadza deszcz na wewnętrzne połacie.' },
-    model:{ L:9, D:16, fl:3, fh:3.4, rot:180, form:'rect', roof:{ n:0, th:0, bei:0 }, loggia:{ w:8, lv:1 },
-      open:{ S:vOpen([D(0.5, 0.18, [{ door:true }, { on:true }, { on:true }]), W(0.2, 0.14, [{ on:false }, { on:true }, { on:true }]), W(0.8, 0.14, [{ on:false }, { on:true }, { on:true }])], 0.3),
+    model:{ L:9, D:16, fl:3, fh:3.4, rot:180, form:'rect', paint:'#D2694E', attyka:true, roof:{ n:0, th:0, bei:0, par:{ on:true, h:1.5 } }, loggia:{ w:8.6, lv:1, d:3, cols:2, arch:true, pier:0.55 },
+      open:{ S:vOpen([D(0.5, 0.18, [{ door:true }, { on:true, door:false }, { on:true, door:false }]), W(0.2, 0.14, [{ on:false }, { on:true }, { on:true }]), W(0.8, 0.14, [{ on:false }, { on:true }, { on:true }])], 0.3),
         N:vOpen([W(0.5, 0.2)], 0.2), E:{ wwr:0, units:vOff() }, W:{ wwr:0, units:vOff() } },
       render:{ en:'plaster walls, tile roof, timber door', pl:'ściany tynkowane, dach z dachówki, drewniane drzwi' },
       walls:{ en:'brick and stone, plastered and painted; carved stone portal and reliefs', pl:'cegła i kamień, tynkowane i malowane; kamienny portal i płaskorzeźby' } },
@@ -33040,11 +33091,33 @@ const PL_BIB = [
       vRoofN(null, { en:'hidden behind the attic: single or butterfly slopes', pl:'ukryty za attyką: pulpitowy lub motylkowy' }, [0, 1], 'ORM'),
       vWall({ en:'plaster, painted', pl:'tynk, malowany' }, ['plaster'], 'ZAM'),
       vI('site', { en:'The arcade makes the ground floor a covered street round the square: shade in summer, shelter from snow and rain, and the shop opened onto it.', pl:'Podcienie czyni z przyziemia zadaszoną ulicę wokół rynku: cień latem, osłona przed śniegiem i deszczem, a sklep otwarty ku niemu.' }, 'GOR'),
+      vI('site', { en:'A reading for the course: the arcade is the old podcień of the countryside — the Żuławy house’s gable porch on posts — taken into the town and built in masonry. Here the burgher order goes furthest: the posts become piers and round arches, the gable disappears behind the attyka, and the front becomes a painted, sculpted display of the merchant’s standing.',
+        pl:'Odczytanie na zajęcia: podcień to dawny podcień wiejski — szczytowy podcień na słupach domu żuławskiego — przeniesiony do miasta i zbudowany w murze. Tu porządek mieszczański idzie najdalej: słupy stają się filarami i półkolistymi arkadami, szczyt znika za attyką, a fasada staje się malowaną i rzeźbioną wizytówką pozycji kupca.' }, 'INF'),
       vI('roof', { en:'The attic parapet stops fire passing from roof to roof along the row and hides the low roofs that drain inward.', pl:'Attyka zatrzymuje ogień przechodzący z dachu na dach wzdłuż pierzei i ukrywa niskie dachy odwadniane do środka.' }, 'ORM'),
       vI('site', { en:'Kraków, by the 15th century: most market-square houses of three levels — the vaulted cellar (the old hall, buried as the street rose 2–3 m), the ground floor for trade or reception with the hall split into passage and shop, the dwelling above; wooden outbuildings at the back of the lot reached by timber galleries along the boundary walls.',
         pl:'Kraków, do XV w.: większość domów rynkowych trzykondygnacyjna — sklepiona piwnica (dawna sień, zasypana, gdy poziom ulicy podniósł się o 2–3 m), parter handlowy lub reprezentacyjny z sienią podzieloną na przejście i sklep, mieszkanie na piętrze; z tyłu działki drewniane oficyny połączone gankami wzdłuż murów granicznych.' }, 'MHC'),
       vI('site', { en:'Poznań: the square of about 140 m a side cut into narrow lots; brick arcades came in the early 16th century and the town then required them of every house. The Herring Stalls (15th century) stand on lots only 2.5–2.8 m wide and about 6.6 m deep.',
         pl:'Poznań: rynek o boku ok. 140 m podzielony na wąskie działki; murowane podcienia pojawiły się na początku XVI w., a miasto nakazało je potem wszystkim domom. Domki budnicze (XV w.) stoją na działkach szerokich zaledwie na 2,5–2,8 m i głębokich na ok. 6,6 m.' }, 'MHP')
+    ] }),
+
+  'pl-kamienica-szczytowa-podcieniowa':T({
+    name:{ en:'Gabled arcaded town house of the Sudeten towns (Jelenia Góra)', pl:'Kamienica szczytowa z podcieniem (miasta sudeckie, Jelenia Góra)' },
+    where:{ en:'Jelenia Góra, Plac Ratuszowy — the square ringed by arcades on all four sides', pl:'Jelenia Góra, Plac Ratuszowy — rynek otoczony podcieniami ze wszystkich stron' },
+    summary:{ en:'A narrow masonry house of the merchants and craftsmen, its gable turned to the square over an arcade (podcień) of round arches that runs, house after house, all round the market. Three window bays, two or three storeys over the arcade, the gable baroque or rococo — curved, stepped, crowned — and the walls plastered in light colours. The houses of Jelenia Góra date from the second half of the 17th and the early 18th century; most were rebuilt after the war in simplified form, and the rich stucco was stripped in the 1960s.',
+      pl:'Wąska murowana kamienica kupców i rzemieślników, szczytem do rynku nad podcieniem z półkolistych arkad, który dom po domu biegnie wokół całego placu. Trzy osie okien, dwie–trzy kondygnacje nad podcieniem, szczyt barokowy lub rokokowy — wygięty, uskokowy, zwieńczony — ściany tynkowane w jasnych barwach. Kamienice Jeleniej Góry pochodzą z II poł. XVII i pocz. XVIII w.; większość odbudowano po wojnie w uproszczonej formie, a bogaty sztukateryjny wystrój usunięto w latach 60. XX w.' },
+    model:{ L:8, D:16, fl:3, fh:3.2, rot:180, form:'rect', gableFront:true, gable:'baroque', paint:'#E9B7A8', roof:{ n:2, th:52, bei:0.15 }, loggia:{ w:7.6, lv:1, d:3.2, cols:1, arch:true, pier:0.6 },
+      open:{ S:vOpen([W(0.2, 0.16, [{ on:false }, { on:true }, { on:true }]), D(0.5, 0.16, [{ door:true }, { on:true, door:false }, { on:true, door:false }]), W(0.8, 0.16, [{ on:false }, { on:true }, { on:true }])], 0.3),
+        N:vOpen([W(0.5, 0.2)], 0.2), E:{ wwr:0, units:vOff() }, W:{ wwr:0, units:vOff() } },
+      render:{ en:'plaster walls, tile roof, timber door', pl:'ściany tynkowane, dach z dachówki, drewniane drzwi' },
+      walls:{ en:'brick and stone, plastered and coloured; stucco frames to the windows', pl:'cegła i kamień, tynkowane i barwione; sztukateryjne obramienia okien' } },
+    feats:[
+      vFloors({ en:'2–3 over the arcade', pl:'2–3 nad podcieniem' }, 3, 4, 'JGS'),
+      vRoofN(null, { en:'two slopes, the gable to the square', pl:'dwuspadowy, szczytem do rynku' }, [2], 'JGS'),
+      vPitch({ en:'steep, behind the baroque gable', pl:'stromy, za barokowym szczytem' }, 48, 58, 'INF'),
+      vWall({ en:'plastered masonry', pl:'mur tynkowany' }, ['plaster', 'brick'], 'JGN'),
+      vI('site', { en:'The arcades ring the whole square — complete on all four sides, rare in Silesia; each run was named for the trade sold under it (the cloth-makers’, the furriers’).', pl:'Podcienia otaczają cały rynek — zachowane ze wszystkich czterech stron, rzadkość na Śląsku; poszczególne odcinki nazywano od handlu, który się pod nimi odbywał (sukienników, kuśnierzy).' }, 'JGS'),
+      vI('site', { en:'A reading for the course: this is the Żuławy and Pomeranian arcaded house come to town. The same gable is turned to the road over the same podcień, but on a narrow burgher lot, in masonry, the posts become piers and arches, the framed gable becomes a curved baroque front — the countryside’s working porch turned into the burgher’s shop and display.', pl:'Odczytanie na zajęcia: to żuławski i pomorski dom podcieniowy, który przyszedł do miasta. Ten sam szczyt zwrócony do drogi nad tym samym podcieniem, ale na wąskiej działce mieszczańskiej i w murze: słupy stają się filarami i arkadami, ryglowy szczyt — wygiętym szczytem barokowym; roboczy podcień wsi staje się sklepem i wizytówką mieszczanina.' }, 'INF'),
+      vI('ventilation', { en:'The arcade shades the shop front in summer and keeps snow and rain off the market’s walkway; between party walls the house is aired through its two short fronts.', pl:'Podcień ocienia front sklepu latem i chroni przejście przed śniegiem i deszczem; między ścianami sąsiadów dom przewietrza się przez dwa krótkie fronty.' }, 'INF')
     ] }),
 
   'pl-dom-rynkowy':T({
@@ -33164,11 +33237,11 @@ const PL_BIB = [
     ] })
   });
   Object.assign(VERN_DIST, {
-    'pl-dom-dlugosza':['Świętokrzyskie'],
+    'pl-dom-dlugosza':['Świętokrzyskie'], 'pl-kamienica-szczytowa-podcieniowa':['Dolnośląskie'],
     'pl-kamienica-gdanska':['Pomorskie', 'Kujawsko-pomorskie', 'Warmińsko-mazurskie'], 'pl-kamienica-attykowa':['Lubelskie', 'Małopolskie', 'Świętokrzyskie', 'Podkarpackie'],
     'pl-dom-rynkowy':['Małopolskie', 'Podkarpackie', 'Lubelskie', 'Podlaskie', 'Kujawsko-pomorskie'], 'pl-dom-tkacza':['Łódzkie'], 'pl-familok':['Śląskie', 'Łódzkie'],
     'pl-swidermajer':['Mazowieckie'], 'pl-willa-zakopianska':['Małopolskie'] });
-  ['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-dom-rynkowy', 'pl-familok'].forEach(k => VICON_URBAN.push(k));
+  ['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-kamienica-szczytowa-podcieniowa', 'pl-dom-rynkowy', 'pl-familok'].forEach(k => VICON_URBAN.push(k));
 
   /* the rooms of each, as the sources describe the type (the sizes are inference) */
   const K = (en, pl) => ({ en, pt:pl, pl });
@@ -33187,6 +33260,7 @@ const PL_BIB = [
       R(store, 0, 6, 12.5, 20, 0), R(izba, 6, 13, 12.5, 20, 0), R(izba, 13, 18, 12.5, 20, 0),
       R(izba, 0, 6.5, 0, 10, 1), R(hall, 6.5, 10.5, 0, 20, 1), R(izba, 10.5, 18, 0, 10, 1), R(store, 0, 6.5, 10, 20, 1), R(store, 10.5, 18, 10, 20, 1)];
     vm.rooms0.push({ n:K('Room over the arcade (wystawka)', 'Wystawka nad podcieniem'), x:(b.x || 0) + (0.62 - 0.5) * b.L, y:(b.y || 0) - b.D / 2 + a / 2, w:13 - 0.4, d:a - 0.4, fl:1 }); };
+  VM_OVR['pl-kamienica-szczytowa-podcieniowa'] = (vm, b) => { b.roof.ridge = 'y'; vm.row = { n:3 }; };
   VM_OVR['pl-kamienica-gdanska'] = (vm, b) => { b.roof.ridge = 'y'; vm.row = { n:3 };
     /* the back toward the yard: an iron service stair in the middle up to the living floors (the attic store has none), the
        yard door under it, each floor's door onto its landing and a window on the other side — a teaching inference, as
@@ -33215,14 +33289,14 @@ const PL_BIB = [
   Object.assign(VM_CHIM_OWN, {
     'pl-kamienica-gdanska':{ kind:'box', u:0.5, v:0.7, h:1.4 }, 'pl-kamienica-attykowa':{ kind:'box', u:0.5, v:0.6, h:1.0 },
     'pl-dom-rynkowy':{ kind:'box', u:0.55, v:0.5, h:1.2 }, 'pl-dom-tkacza':{ kind:'box', u:0.55, v:0.5, h:1.2 },
-    'pl-familok':{ kind:'box', u:0.25, v:0.5, h:1.2 }, 'pl-dom-dlugosza':{ kind:'box', u:0.3, v:0.5, h:1.2 }, 'pl-swidermajer':{ kind:'box', u:0.5, v:0.5, h:1.4 }, 'pl-willa-zakopianska':{ kind:'gran', u:0.5, v:0.5, h:1.6 } });
+    'pl-familok':{ kind:'box', u:0.25, v:0.5, h:1.2 }, 'pl-kamienica-szczytowa-podcieniowa':{ kind:'box', u:0.5, v:0.7, h:1.2 }, 'pl-dom-dlugosza':{ kind:'box', u:0.3, v:0.5, h:1.2 }, 'pl-swidermajer':{ kind:'box', u:0.5, v:0.5, h:1.4 }, 'pl-willa-zakopianska':{ kind:'gran', u:0.5, v:0.5, h:1.6 } });
 
   /* the towns: a site within reach of one is offered its town houses first, the region's farmhouse after */
   const TOWNS = [
     ['Gdańsk', 54.352, 18.648, 9, ['pl-kamienica-gdanska']], ['Toruń', 53.010, 18.605, 6, ['pl-kamienica-gdanska']], ['Elbląg', 54.156, 19.404, 5, ['pl-kamienica-gdanska']],
     ['Chełmno', 53.349, 18.424, 3, ['pl-kamienica-gdanska']], ['Grudziądz', 53.484, 18.754, 4, ['pl-kamienica-gdanska']], ['Bydgoszcz', 53.123, 18.008, 8, ['pl-kamienica-gdanska']],
     ['Szczecin', 53.428, 14.553, 10, ['pl-kamienica-gdanska']], ['Stargard', 53.336, 15.049, 4, ['pl-kamienica-gdanska']],
-    ['Golub-Dobrzyń', 53.111, 19.052, 2.5, ['pl-dom-rynkowy', 'pl-kamienica-gdanska']], ['Wiślica', 50.349, 20.674, 2, ['pl-dom-dlugosza', 'pl-dom-rynkowy']], ['Olsztyn', 53.778, 20.480, 6, ['pl-kamienica-gdanska']], ['Wrocław', 51.110, 17.032, 10, ['pl-kamienica-gdanska', 'pl-familok']],
+    ['Golub-Dobrzyń', 53.111, 19.052, 2.5, ['pl-dom-rynkowy', 'pl-kamienica-gdanska']], ['Wiślica', 50.349, 20.674, 2, ['pl-dom-dlugosza', 'pl-dom-rynkowy']], ['Olsztyn', 53.778, 20.480, 6, ['pl-kamienica-gdanska']], ['Wrocław', 51.110, 17.032, 10, ['pl-kamienica-gdanska', 'pl-familok']], ['Jelenia Góra', 50.904, 15.735, 5, ['pl-kamienica-szczytowa-podcieniowa', 'pl-kamienica-gdanska']],
     ['Poznań', 52.408, 16.934, 10, ['pl-kamienica-gdanska', 'pl-kamienica-attykowa']], ['Opole', 50.668, 17.923, 6, ['pl-kamienica-gdanska', 'pl-familok']],
     ['Zamość', 50.717, 23.253, 4, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']], ['Kazimierz Dolny', 51.321, 21.948, 3, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']],
     ['Lublin', 51.248, 22.568, 8, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']], ['Sandomierz', 50.682, 21.749, 4, ['pl-kamienica-attykowa', 'pl-dom-rynkowy']],
@@ -33248,8 +33322,8 @@ const PL_BIB = [
     return o; };
 
   ARCH_BIB.push({ r:{ en:'The towns — burgher, market, workers’ and resort houses', pl:'Miasta — kamienice, domy rynkowe, robotnicze i letniskowe' },
-    types:['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-dom-rynkowy', 'pl-dom-tkacza', 'pl-familok', 'pl-swidermajer', 'pl-willa-zakopianska', 'pl-dom-dlugosza'],
-    refs:['GDM', 'PRZ2', 'MHT', 'MHS', 'MHC', 'MHP', 'MHG', 'MHW', 'ZAM', 'ORM', 'GOR', 'KAL', 'WOL', 'LAN', 'ZGI', 'ZGA', 'NIK', 'ERI', 'KSM', 'SWI', 'SWO', 'ZAK', 'ZAH'].map(k => VERN_SRC[k].cite) });
+    types:['pl-kamienica-gdanska', 'pl-kamienica-attykowa', 'pl-dom-rynkowy', 'pl-dom-tkacza', 'pl-familok', 'pl-swidermajer', 'pl-willa-zakopianska', 'pl-dom-dlugosza', 'pl-kamienica-szczytowa-podcieniowa'],
+    refs:['GDM', 'PRZ2', 'JGS', 'JGN', 'JGT', 'MHT', 'MHS', 'MHC', 'MHP', 'MHG', 'MHW', 'ZAM', 'ORM', 'GOR', 'KAL', 'WOL', 'LAN', 'ZGI', 'ZGA', 'NIK', 'ERI', 'KSM', 'SWI', 'SWO', 'ZAK', 'ZAH'].map(k => VERN_SRC[k].cite) });
 })();
 vDist = k => VERN_TYPES[k] ? (VERN_DIST[k] || []) : [];
 vDistTxt = k => { const d = vDist(k); if (!d.length) return ''; return (d.length > 1 ? VL({ en:'Voivodeships: ', pl:'Województwa: ' }) : VL({ en:'Voivodeship: ', pl:'Województwo: ' })) + d.join(', '); };
