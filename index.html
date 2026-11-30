@@ -971,7 +971,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.183.0',
+  version:     '1.183.2',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -20370,6 +20370,8 @@ function vernApply(scope) {
     ROOF.divAxis = r.divAxis === 'cross' ? 'cross' : 'long'; ROOF.divUser = false;
     ROOF.par = { on:false, h:0.6 };
     ROOF.bei = { on:r.bei > 0, d:r.bei, ends:true };
+    /* a model with its own roof light (the stair's skylight) sets it; the next model clears what the last one set */
+    if (m.rwin || RWIN._model) { const q = m.rwin || { s:0, n:0, e:0, w:0 }; RWIN.s = q.s || 0; RWIN.n = q.n || 0; RWIN.e = q.e || 0; RWIN.w = q.w || 0; RWIN._model = !!m.rwin; }
     /* a latada is a vine pergola; a porch (alpendre, varanda, gallery) a roofed canopy */
     if (r.latada || r.porch) ROOF.bei.canopy = Object.assign({ f:'S', x:0, y:0, w:Math.min(8, Math.max(1, MASS.L - 2)), d:3, p:0, drop:0.15 }, r.latada ? { kind:'pergola', cover:'vine' } : {});
     if (r.zones) ROOF.zones = JSON.parse(JSON.stringify(r.zones));
@@ -21369,7 +21371,18 @@ function vIcon(key, size) {
     }
   });
   /* the Polish attic (attyka) over a flat roof: a blind arcade along the parapet, pinnacles and round crests over it */
-  if (m.attyka && zl.n === 0) { const ph = zl.par && zl.par.on ? +zl.par.h || 0.6 : 0.25, n = Math.max(3, Math.round(L / 1.6)), dk = vShade(wc, 0.62);
+  if (m.attyka && zl.n === 2) { const ph = m.attykaH || 1.6;
+    face([P(0, 0.3, H), P(L, 0.3, H), P(L, 0.3, H + ph), P(0, 0.3, H + ph)], vShade(wc, 0.9), 0.02);
+    face([P(L, 0, H), P(L, 0.3, H), P(L, 0.3, H + ph), P(L, 0, H + ph)], vShade(wc, 0.8), 0.02);
+    face([P(0, 0, H + ph), P(L, 0, H + ph), P(L, 0.3, H + ph), P(0, 0.3, H + ph)], vShade(wc, 1.05), 0.02);
+    face([P(0, -0.01, H), P(L, -0.01, H), P(L, -0.01, H + ph), P(0, -0.01, H + ph)], wc, 0.02); }
+  /* a lantern (skylight) on the ridge over the stair */
+  if (m.lantern && zl.n === 2) { const hz = Dd / 2 * Math.tan(thl), cx = L / 2, cy = Dd / 2, a = 0.7, zb = H + hz - 0.35, zt = H + hz + 0.55, gl = '#9FC3DA';
+    face([P(cx - a, cy - a, zb), P(cx + a, cy - a, zb), P(cx + a, cy - a, zt), P(cx - a, cy - a, zt)], gl, 0.03);
+    face([P(cx + a, cy - a, zb), P(cx + a, cy + a, zb), P(cx + a, cy + a, zt), P(cx + a, cy - a, zt)], vShade(gl, 0.82), 0.03);
+    line(P(cx, cy - a - 0.01, zb), P(cx, cy - a - 0.01, zt), '#5E5A52', 0.05); line(P(cx + a + 0.01, cy, zb), P(cx + a + 0.01, cy, zt), '#5E5A52', 0.05);
+    const ap = P(cx, cy, zt + 0.45); face([P(cx - a, cy - a, zt), P(cx + a, cy - a, zt), ap], '#6E6A62', 0.03); face([P(cx + a, cy - a, zt), P(cx + a, cy + a, zt), ap], '#57534C', 0.03); }
+  if (m.attyka && (zl.n === 0 || zl.n === 2)) { const ph = zl.n === 2 ? m.attykaH || 1.6 : zl.par && zl.par.on ? +zl.par.h || 0.6 : 0.25, n = Math.max(3, Math.round(L / 1.6)), dk = vShade(wc, 0.62);
     for (let k = 0; k < n; k++) { const ua = (k + 0.18) / n * L, ub = (k + 0.82) / n * L, r = (ub - ua) / 2, zs = H + ph * 0.25, pts = [];
       for (let i = 0; i <= 8; i++) { const a = Math.PI - Math.PI * i / 8; pts.push(P(ua + r + r * Math.cos(a), -0.03, Math.min(H + ph - 0.12, zs + ph * 0.35 + r * 0.6 * Math.sin(a)))); }
       face([P(ua, -0.03, zs)].concat(pts, [P(ub, -0.03, zs)]), vShade(wc, 0.8), 0.02); }
@@ -21380,7 +21393,7 @@ function vIcon(key, size) {
         face(pts, vShade(wc, 0.95), 0.02); } } }
   /* the baroque street gable of the town house turned to the square: a curved and stepped front rising over its roof */
   if (m.gable === 'baroque' && T.model.gableFront && zl.n === 2) { const G = Dd / 2 * Math.tan(thl), X = L + 0.03;
-    const half = [[0, 0], [0, 0.45], [0.06, 0.5], [0.12, 0.62 + 0.12 * G], [0.18, 0.3 * G], [0.22, 0.4 * G], [0.24, 0.48 * G], [0.24, 0.56 * G], [0.29, 0.6 * G], [0.33, 0.7 * G], [0.37, 0.82 * G], [0.4, 0.88 * G], [0.4, 0.95 * G], [0.45, G + 0.1], [0.5, G + 0.45]];
+    const half = [[0, 0], [0, 0.45], [0.06, 0.55], [0.1, 0.3 * G], [0.16, 0.45 * G], [0.22, 0.55 * G], [0.24, 0.5 * G], [0.27, 0.62 * G], [0.31, 0.78 * G], [0.35, 0.86 * G], [0.38, 0.84 * G], [0.4, 0.98 * G], [0.44, 1.08 * G], [0.47, 1.12 * G], [0.5, 1.12 * G + 0.5]];   // the volutes and the crowning stand clear of the roof's slope
     const prof = half.map(([u, z]) => [u * Dd, H + z]).concat(half.slice(0, -1).reverse().map(([u, z]) => [Dd - u * Dd, H + z]));
     face([P(X - 0.01, 0, H), P(X - 0.01, Dd / 2, H + G), P(X - 0.01, Dd, H)], vShade(rc, 0.72), 0.02);
     face(prof.map(([u, z]) => P(X, u, z)), vShade(wc, 0.86), 0.04);
@@ -21388,7 +21401,7 @@ function vIcon(key, size) {
     line(P(X + 0.01, 0.24 * Dd, H + 0.56 * G), P(X + 0.01, 0.76 * Dd, H + 0.56 * G), vShade(wc, 0.62), 0.07);
     [[0.36, 0.2], [0.64, 0.2], [0.5, 0.62]].forEach(([u, zf]) => { const cx = u * Dd, z = H + zf * G + 0.3, w = Math.min(0.9, Dd * 0.12);
       face([P(X + 0.02, cx - w / 2, z), P(X + 0.02, cx + w / 2, z), P(X + 0.02, cx + w / 2, z + w * 1.3), P(X + 0.02, cx - w / 2, z + w * 1.3)], '#3E4C57', 0.03); });
-    const top = P(X + 0.02, Dd / 2, H + G + 0.45); out.push('<circle cx="' + top[0].toFixed(2) + '" cy="' + (top[1] - 0.25).toFixed(2) + '" r="0.22" fill="' + vShade(wc, 0.7) + '"/>'); }
+    const top = P(X + 0.02, Dd / 2, H + 1.12 * G + 0.5); out.push('<circle cx="' + top[0].toFixed(2) + '" cy="' + (top[1] - 0.25).toFixed(2) + '" r="0.22" fill="' + vShade(wc, 0.7) + '"/>'); }
   /* the roof's height over a plan point, from the part it falls in */
   const roofZ = (x, y) => { const z = zones.find(q => x >= (q.f0 || 0) * L - 1e-6 && x <= (q.f1 === undefined ? 1 : q.f1) * L + 1e-6) || zones[0], t = (z.n === 0 ? 0 : z.th) * Math.PI / 180;
     const xa = (z.f0 || 0) * L, xb = (z.f1 === undefined ? 1 : z.f1) * L;
@@ -24148,7 +24161,7 @@ function vmFromType(k) {
       return v; });
   }
   if (m.balc && m.fl >= 2) vm.els.push({ t:'gallery', vol:0, face:'S', kind:'corrida', pos:m.balcAt === undefined ? 0.5 : m.balcAt, w:Math.min(m.balc, m.L - 2), floor:Math.max(1, (m.balcLv || 2) - 1) }, { t:'stair', vol:0, face:'S', along:'par', pos:0.12, w:1.1, landing:true, porch:false });
-  if (m.loggia) vm.els.push({ t:'gallery', vol:0, face:'S', kind:'reentrante', pos:m.loggia.at === undefined ? 0.5 : m.loggia.at, w:m.loggia.w, d:m.loggia.d, floor:(m.loggia.lv || 1) - 1 });
+  if (m.loggia) vm.els.push({ t:'gallery', vol:0, face:'S', kind:'reentrante', pos:m.loggia.at === undefined ? 0.5 : m.loggia.at, w:m.loggia.w, d:m.loggia.d, floor:(m.loggia.lv || 1) - 1, arch:!!m.loggia.arch, cols:m.loggia.cols || 0, pier:m.loggia.pier || 0 });
   if (m.roof.latada) vm.els.push({ t:'latada', vol:0, face:'S', pos:0.5, w:Math.min(8, m.L - 1), d:3 });
   else if (m.roof.porch) vm.els.push({ t:'alpendre', vol:0, face:'S', pos:0.5, w:Math.min(8, m.L - 1), d:2.2 });
   if (m.icon === 'windmill') { base.kind = 'round'; base.L = base.D = Math.max(m.L, m.D); base.roof.type = 'cone'; base.roof.th = 40; base.roof.mat = rm === 'thatch' ? 'thatch' : 'timber'; }
@@ -24654,6 +24667,13 @@ function vmVolFaces(v, opts) {
       if (r.type === 'gable' && ((alongX && (f === 'E' || f === 'W')) || (!alongX && (f === 'S' || f === 'N')))) {
         const mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], hh = (alongX ? v.D : v.L) / 2 * Math.tan(th);
         P.splice(3, 0, [mid[0], mid[1], H + hh]);
+        /* the baroque street gable: a curved and stepped front rising over the roof's end, the roof's end closed behind it */
+        if (v.gableStyle === 'baroque' && f === 'S') { const ln = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / ln, dy = (b[1] - a[1]) / ln, G = hh;
+          const pt = (u, z) => [a[0] + dx * u, a[1] + dy * u, z];
+          const half = [[0, 0.45], [0.06, 0.55], [0.1, 0.3 * G], [0.16, 0.45 * G], [0.22, 0.55 * G], [0.24, 0.5 * G], [0.27, 0.62 * G], [0.31, 0.78 * G], [0.35, 0.86 * G], [0.38, 0.84 * G], [0.4, 0.98 * G], [0.44, 1.08 * G], [0.47, 1.12 * G], [0.5, 1.12 * G + 0.5]];
+          const prof = half.map(([u, z]) => pt(u * ln, H + z)).concat(half.slice(0, -1).reverse().map(([u, z]) => pt(ln - u * ln, H + z)));
+          push([pt(0, H), pt(ln / 2, H + G), pt(ln, H)].map(q => [q[0], q[1] + 0.06, q[2]]), vmShade(rc, 0.7));
+          P.length = 0; P.push([a[0], a[1], z0], [b[0], b[1], z0]); prof.slice().reverse().forEach(q => P.push(q)); }
       } else if (r.type === 'shed' && (f === 'E' || f === 'W')) {
         const rise = v.D * Math.tan(th); if (f === 'E') P[2] = [b[0], b[1], H + rise]; else P[3] = [a[0], a[1], H + rise];
       } else if (r.type === 'shed' && f === 'N') { const rise = v.D * Math.tan(th); P[2][2] += rise; P[3][2] += rise; }
@@ -24726,6 +24746,17 @@ function vmVolFaces(v, opts) {
   /* roofs */
   host = null;
   const rf = (P, o) => push(P, rc, Object.assign({ roof:true, mat:r.mat }, o || {}));
+  /* the Polish attic (attyka) on the street front: a blind arcade along the parapet, pinnacles and round crests over it */
+  const attykaCrest = ph => { const n = Math.max(3, Math.round(v.L / 1.6)), yf = y0 - 0.04, dk = vmShade(wc, 0.62);
+    for (let k = 0; k < n; k++) { const ua = x0 + (k + 0.18) / n * v.L, ub = x0 + (k + 0.82) / n * v.L, rr = (ub - ua) / 2, zs = H + ph * 0.25, pts = [];
+      for (let i = 0; i <= 8; i++) { const a = Math.PI - Math.PI * i / 8; pts.push([ua + rr + rr * Math.cos(a), yf, Math.min(H + ph - 0.12, zs + ph * 0.35 + rr * 0.6 * Math.sin(a))]); }
+      push([[ua, yf, zs]].concat(pts, [[ub, yf, zs]]), vmShade(wc, 0.8), { thin:true, par:true }); }
+    for (let k = 0; k <= n; k++) { const u = x0 + k / n * v.L, w2 = 0.14, ht = 0.75, yb = y0 + 0.1;
+      push([[u - w2, yf, H + ph], [u + w2, yf, H + ph], [u, (yf + yb) / 2, H + ph + ht]], dk, { par:true });
+      push([[u + w2, yf, H + ph], [u + w2, yb, H + ph], [u, (yf + yb) / 2, H + ph + ht]], vmShade(dk, 0.85), { par:true });
+      if (k < n) { const c = x0 + (k + 0.5) / n * v.L, rr = Math.min(0.45, v.L / n * 0.28), pts = [];
+        for (let i = 0; i <= 8; i++) { const a = Math.PI - Math.PI * i / 8; pts.push([c + rr * Math.cos(a), yf, H + ph + rr * Math.sin(a)]); }
+        push(pts, vmShade(wc, 0.95), { par:true }); } } };
   if (r.type === 'flat') {
     const top = vmRing(v, 0, H);
     push(top, VM_ROOFMAT[r.mat] ? VM_ROOFMAT[r.mat].c : '#ECE8DE', { roof:true, top:true });
@@ -24737,7 +24768,8 @@ function vmVolFaces(v, opts) {
         if (lime && v.wall.barra) push([c0[i], c0[j], c1[j], c1[i]], v.wall.barra, { thin:true, par:true });
         host = null;
         push([i0[j], i0[i], i1[i], i1[j]], vmShade(wc, 0.92), { par:true });
-        push([t1[i], t1[j], i1[j], i1[i]], lime && v.wall.barra ? v.wall.barra : wc, { par:true, cap:true }); } }
+        push([t1[i], t1[j], i1[j], i1[i]], lime && v.wall.barra ? v.wall.barra : wc, { par:true, cap:true }); }
+      if (v.attyka && v.kind === 'rect') attykaCrest(r.par); }
   } else if (r.type === 'cone' || r.type === 'pyramid' && v.kind !== 'rect') {
     const ring = vmRing(v, e, H - e * Math.tan(th)), apex = [v.x, v.y, H + vmRoofRise(v)], N = ring.length;
     for (let i = 0; i < N; i++) rf([ring[i], ring[(i + 1) % N], apex]);
@@ -24779,6 +24811,20 @@ function vmVolFaces(v, opts) {
     roofs.forEach(q => q.P.forEach((p, i) => { const k2 = [kk(p), kk(q.P[(i + 1) % q.P.length])].sort().join('|'); cnt[k2] = (cnt[k2] || 0) + 1; }));
     roofs.forEach(q => q.P.forEach((p, i) => { const b = q.P[(i + 1) % q.P.length], k2 = [kk(p), kk(b)].sort().join('|'); if (cnt[k2] > 1) return;
       push([p, b, [b[0], b[1], b[2] - tk], [p[0], p[1], p[2] - tk]], vmShade(rc, RM.turf ? 0.62 : 0.72), { roof:true, fascia:true }); })); }
+  /* a pitched roof behind the attic: the attic wall stands up from the street front, its crest on top, the roof's lower slope screened */
+  if (v.attyka && v.kind === 'rect' && r.type !== 'flat') { const ph = v.attykaH || 1.6, yf = y0 - 0.02, yb = y0 + 0.3;
+    push([[x0, yb, H], [x1, yb, H], [x1, yb, H + ph], [x0, yb, H + ph]], vmShade(wc, 0.9), { par:true });
+    push([[x0, yf, H], [x1, yf, H], [x1, yf, H + ph], [x0, yf, H + ph]], wc, { par:true });
+    push([[x0, yf, H + ph], [x1, yf, H + ph], [x1, yb, H + ph], [x0, yb, H + ph]], vmShade(wc, 1.05), { par:true, cap:true });
+    attykaCrest(ph); }
+  /* a lantern (skylight) on the ridge over the stair */
+  if (v.lantern && v.kind === 'rect' && r.type === 'gable') { const along = alongX, hz = (along ? v.D : v.L) / 2 * Math.tan(th), cx = v.x - 2, cy = v.y, a = 0.7, zb = H + hz - 0.05, zt = H + hz + 0.85, gl = '#9FC3DA', fr = '#6E6A62';
+    const bx0 = cx - a, bx1 = cx + a, by0 = cy - a, by1 = cy + a;
+    push([[bx0, by0, zb], [bx1, by0, zb], [bx1, by0, zt], [bx0, by0, zt]], gl, { par:true, nocull:true });
+    push([[bx1, by0, zb], [bx1, by1, zb], [bx1, by1, zt], [bx1, by0, zt]], vmShade(gl, 0.85), { par:true, nocull:true });
+    push([[bx0, by1, zb], [bx0, by0, zb], [bx0, by0, zt], [bx0, by1, zt]], vmShade(gl, 0.8), { par:true, nocull:true });
+    push([[bx1, by1, zb], [bx0, by1, zb], [bx0, by1, zt], [bx1, by1, zt]], vmShade(gl, 0.75), { par:true, nocull:true });
+    const ap = [cx, cy, zt + 0.45]; push([[bx0, by0, zt], [bx1, by0, zt], ap], fr, { par:true, nocull:true }); push([[bx1, by0, zt], [bx1, by1, zt], ap], vmShade(fr, 0.85), { par:true, nocull:true }); push([[bx1, by1, zt], [bx0, by1, zt], ap], vmShade(fr, 0.7), { par:true, nocull:true }); push([[bx0, by1, zt], [bx0, by0, zt], ap], vmShade(fr, 0.78), { par:true, nocull:true }); }
   return F;
 }
 /** An outside stair along its wall, as treads in the wall's own frame (u along the face from its start, d out of it, h each
@@ -24963,6 +25009,15 @@ function vmElFaces(vm, vs) {
       /* a box laid off this face: from ua to ub along it, from da to db out of it */
       const bx = (ua, ub, da, db, zz, hh, c) => { const p = at(ua, da), q = at(ub, db); box(Math.min(p[0], q[0]), Math.min(p[1], q[1]), zz, Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1]), hh, c, o); };
       const quad = (ua, ub, dd, za, zb, c) => push([[...at(ua, dd), za], [...at(ub, dd), za], [...at(ub, dd), zb], [...at(ua, dd), zb]], c, o);
+      if (E.kind === 'reentrante' && E.arch) {
+        /* a masonry arcade: piers between round arches, the spandrels in the wall's own render, a string course over them */
+        const zt = z + v.fh * 0.92, n = (E.cols || 0) + 1, pw = Math.max(0.3, E.pier || 0.5), hw = pw / 2;
+        quad(u0, u0 + w, 0.03, z, zt, 'rgba(40,32,26,.6)');
+        for (let k = 1; k < n; k++) { const cx = u0 + w * k / n; bx(cx - hw, cx + hw, 0, pw * 0.6, z, zt - z, vmShade(wc, 1.02)); }
+        for (let k = 0; k < n; k++) { const ua = u0 + w * k / n + (k ? hw : 0), ub = u0 + w * (k + 1) / n - (k < n - 1 ? hw : 0), r = (ub - ua) / 2, zs = Math.max(z + 1.4, zt - r), arc = [];
+          for (let i = 0; i <= 12; i++) { const a = Math.PI - Math.PI * i / 12; arc.push([...at(ua + r + r * Math.cos(a), 0.05), Math.min(zt, zs + r * Math.sin(a))]); }
+          push([[...at(ua, 0.05), zs]].concat(arc, [[...at(ub, 0.05), zs], [...at(ub, 0.05), zt], [...at(ua, 0.05), zt]]), wc, o); }
+        quad(u0, u0 + w, 0.07, zt - 0.02, zt + 0.12, vmShade(wc, 0.8)); return; }
       if (E.kind === 'reentrante') { quad(u0, u0 + w, 0.03, z, z + v.fh * 0.92, 'rgba(40,32,26,.6)');
         [u0 + 0.15, u0 + w - 0.4].forEach(cx => bx(cx, cx + 0.25, 0, 0.25, z, v.fh * 0.92, '#CFC6B4')); return; }
       if (E.kind === 'envidracada') { bx(u0, u0 + w, 0, d, z, v.fh * 0.95, '#B9D3E2'); for (let i = 1; i < 6; i++) quad(u0 + i * w / 6, u0 + i * w / 6 + 0.05, d + 0.01, z, z + v.fh * 0.95, '#F4F1EA'); return; }
@@ -33081,19 +33136,21 @@ const PL_BIB = [
     where:{ en:'Zamość (the Armenian houses), Kazimierz Dolny, Lublin, Sandomierz, Kraków, Tarnów, Przemyśl, Krosno', pl:'Zamość (kamienice ormiańskie), Kazimierz Dolny, Lublin, Sandomierz, Kraków, Tarnów, Przemyśl, Krosno' },
     summary:{ en:'The Renaissance house of the market squares — the Armenian houses of Zamość: a plastered masonry house in a continuous row, its eaves (not its gable) to the square, an arcade (podcienie) at the ground floor where the merchants sold under cover, two storeys above, and the roof hidden behind a tall decorated parapet — the Polish attic (attyka) — that keeps fire from passing from roof to roof and gathers the rain to the inside slopes.',
       pl:'Renesansowy dom rynków: tynkowana kamienica murowana w zwartej pierzei, w przyziemiu podcienie, pod którym kupcy handlowali pod dachem, dwa piętra wyżej, a dach ukryty za wysoką, zdobioną attyką — attyką polską — która nie przepuszcza ognia z dachu na dach i sprowadza deszcz na wewnętrzne połacie.' },
-    model:{ L:9, D:16, fl:3, fh:3.4, rot:180, form:'rect', paint:'#D2694E', attyka:true, roof:{ n:0, th:0, bei:0, par:{ on:true, h:1.5 } }, loggia:{ w:8.6, lv:1, d:3, cols:2, arch:true, pier:0.55 },
+    model:{ L:9, D:16, fl:3, fh:3.4, rot:180, form:'rect', paint:'#D2694E', attyka:true, attykaH:1.6, lantern:true, rwin:{ s:0, n:1, e:0, w:0 }, roof:{ n:2, th:30, bei:0 }, loggia:{ w:8.6, lv:1, d:3, cols:2, arch:true, pier:0.55 },
       open:{ S:vOpen([D(0.5, 0.18, [{ door:true }, { on:true, door:false }, { on:true, door:false }]), W(0.2, 0.14, [{ on:false }, { on:true }, { on:true }]), W(0.8, 0.14, [{ on:false }, { on:true }, { on:true }])], 0.3),
         N:vOpen([W(0.5, 0.2)], 0.2), E:{ wwr:0, units:vOff() }, W:{ wwr:0, units:vOff() } },
       render:{ en:'plaster walls, tile roof, timber door', pl:'ściany tynkowane, dach z dachówki, drewniane drzwi' },
       walls:{ en:'brick and stone, plastered and painted; carved stone portal and reliefs', pl:'cegła i kamień, tynkowane i malowane; kamienny portal i płaskorzeźby' } },
     feats:[
       vFloors({ en:'2–3', pl:'2–3' }, 2, 4, 'ZAM'),
-      vRoofN(null, { en:'hidden behind the attic: single or butterfly slopes', pl:'ukryty za attyką: pulpitowy lub motylkowy' }, [0, 1], 'ORM'),
+      vRoofN(null, { en:'two slopes, the ridge along the square, the lower slope behind the attic', pl:'dwuspadowy, kalenica równoległa do rynku, dolna połać za attyką' }, [2], 'INF'),
+      vPitch({ en:'moderate, tile, under the attic’s height', pl:'umiarkowany, dachówka, w cieniu attyki' }, 25, 40, 'INF'),
+      vI('roof', { en:'A skylight (lantern) on the ridge lights the stair in the middle of the deep plan, which no window on the two fronts reaches.', pl:'Świetlik (latarnia) na kalenicy doświetla schody w środku głębokiego rzutu, do którego nie sięga żadne okno obu fasad.' }, 'INF'),
       vWall({ en:'plaster, painted', pl:'tynk, malowany' }, ['plaster'], 'ZAM'),
       vI('site', { en:'The arcade makes the ground floor a covered street round the square: shade in summer, shelter from snow and rain, and the shop opened onto it.', pl:'Podcienie czyni z przyziemia zadaszoną ulicę wokół rynku: cień latem, osłona przed śniegiem i deszczem, a sklep otwarty ku niemu.' }, 'GOR'),
       vI('site', { en:'A reading for the course: the arcade is the old podcień of the countryside — the Żuławy house’s gable porch on posts — taken into the town and built in masonry. Here the burgher order goes furthest: the posts become piers and round arches, the gable disappears behind the attyka, and the front becomes a painted, sculpted display of the merchant’s standing.',
         pl:'Odczytanie na zajęcia: podcień to dawny podcień wiejski — szczytowy podcień na słupach domu żuławskiego — przeniesiony do miasta i zbudowany w murze. Tu porządek mieszczański idzie najdalej: słupy stają się filarami i półkolistymi arkadami, szczyt znika za attyką, a fasada staje się malowaną i rzeźbioną wizytówką pozycji kupca.' }, 'INF'),
-      vI('roof', { en:'The attic parapet stops fire passing from roof to roof along the row and hides the low roofs that drain inward.', pl:'Attyka zatrzymuje ogień przechodzący z dachu na dach wzdłuż pierzei i ukrywa niskie dachy odwadniane do środka.' }, 'ORM'),
+      vI('roof', { en:'The attic parapet stops fire passing from roof to roof along the row and screens the roof behind it from the square.', pl:'Attyka zatrzymuje ogień przechodzący z dachu na dach wzdłuż pierzei i zasłania dach od strony rynku.' }, 'ORM'),
       vI('site', { en:'Kraków, by the 15th century: most market-square houses of three levels — the vaulted cellar (the old hall, buried as the street rose 2–3 m), the ground floor for trade or reception with the hall split into passage and shop, the dwelling above; wooden outbuildings at the back of the lot reached by timber galleries along the boundary walls.',
         pl:'Kraków, do XV w.: większość domów rynkowych trzykondygnacyjna — sklepiona piwnica (dawna sień, zasypana, gdy poziom ulicy podniósł się o 2–3 m), parter handlowy lub reprezentacyjny z sienią podzieloną na przejście i sklep, mieszkanie na piętrze; z tyłu działki drewniane oficyny połączone gankami wzdłuż murów granicznych.' }, 'MHC'),
       vI('site', { en:'Poznań: the square of about 140 m a side cut into narrow lots; brick arcades came in the early 16th century and the town then required them of every house. The Herring Stalls (15th century) stand on lots only 2.5–2.8 m wide and about 6.6 m deep.',
@@ -33105,7 +33162,7 @@ const PL_BIB = [
     where:{ en:'Jelenia Góra, Plac Ratuszowy — the square ringed by arcades on all four sides', pl:'Jelenia Góra, Plac Ratuszowy — rynek otoczony podcieniami ze wszystkich stron' },
     summary:{ en:'A narrow masonry house of the merchants and craftsmen, its gable turned to the square over an arcade (podcień) of round arches that runs, house after house, all round the market. Three window bays, two or three storeys over the arcade, the gable baroque or rococo — curved, stepped, crowned — and the walls plastered in light colours. The houses of Jelenia Góra date from the second half of the 17th and the early 18th century; most were rebuilt after the war in simplified form, and the rich stucco was stripped in the 1960s.',
       pl:'Wąska murowana kamienica kupców i rzemieślników, szczytem do rynku nad podcieniem z półkolistych arkad, który dom po domu biegnie wokół całego placu. Trzy osie okien, dwie–trzy kondygnacje nad podcieniem, szczyt barokowy lub rokokowy — wygięty, uskokowy, zwieńczony — ściany tynkowane w jasnych barwach. Kamienice Jeleniej Góry pochodzą z II poł. XVII i pocz. XVIII w.; większość odbudowano po wojnie w uproszczonej formie, a bogaty sztukateryjny wystrój usunięto w latach 60. XX w.' },
-    model:{ L:8, D:16, fl:3, fh:3.2, rot:180, form:'rect', gableFront:true, gable:'baroque', paint:'#E9B7A8', roof:{ n:2, th:52, bei:0.15 }, loggia:{ w:7.6, lv:1, d:3.2, cols:1, arch:true, pier:0.6 },
+    model:{ L:8, D:16, fl:3, fh:3.2, rot:180, form:'rect', gableFront:true, gable:'baroque', paint:'#E9B7A8', roof:{ n:2, th:52, bei:0 }, loggia:{ w:7.6, lv:1, d:3.2, cols:1, arch:true, pier:0.6 },
       open:{ S:vOpen([W(0.2, 0.16, [{ on:false }, { on:true }, { on:true }]), D(0.5, 0.16, [{ door:true }, { on:true, door:false }, { on:true, door:false }]), W(0.8, 0.16, [{ on:false }, { on:true }, { on:true }])], 0.3),
         N:vOpen([W(0.5, 0.2)], 0.2), E:{ wwr:0, units:vOff() }, W:{ wwr:0, units:vOff() } },
       render:{ en:'plaster walls, tile roof, timber door', pl:'ściany tynkowane, dach z dachówki, drewniane drzwi' },
@@ -33260,7 +33317,7 @@ const PL_BIB = [
       R(store, 0, 6, 12.5, 20, 0), R(izba, 6, 13, 12.5, 20, 0), R(izba, 13, 18, 12.5, 20, 0),
       R(izba, 0, 6.5, 0, 10, 1), R(hall, 6.5, 10.5, 0, 20, 1), R(izba, 10.5, 18, 0, 10, 1), R(store, 0, 6.5, 10, 20, 1), R(store, 10.5, 18, 10, 20, 1)];
     vm.rooms0.push({ n:K('Room over the arcade (wystawka)', 'Wystawka nad podcieniem'), x:(b.x || 0) + (0.62 - 0.5) * b.L, y:(b.y || 0) - b.D / 2 + a / 2, w:13 - 0.4, d:a - 0.4, fl:1 }); };
-  VM_OVR['pl-kamienica-szczytowa-podcieniowa'] = (vm, b) => { b.roof.ridge = 'y'; vm.row = { n:3 }; };
+  VM_OVR['pl-kamienica-szczytowa-podcieniowa'] = (vm, b) => { b.roof.ridge = 'y'; b.gableStyle = 'baroque'; b.roof.bei = 0; vm.row = { n:3 }; };
   VM_OVR['pl-kamienica-gdanska'] = (vm, b) => { b.roof.ridge = 'y'; vm.row = { n:3 };
     /* the back toward the yard: an iron service stair in the middle up to the living floors (the attic store has none), the
        yard door under it, each floor's door onto its landing and a window on the other side — a teaching inference, as
@@ -33273,7 +33330,7 @@ const PL_BIB = [
     b.open.N = N;
     vm.rooms0 = [].concat(deep(b, 0, [[K('Front room (dornsza)', 'Izba frontowa'), 1], [hall, 1.4], [kit, 1]]), deep(b, 1, [[K('Sala', 'Sala'), 1.2], [hall, 0.6], [izba, 1]]),
       deep(b, 2, [[bed, 1], [hall, 0.6], [bed, 1]]), deep(b, 3, [[store, 1], [store, 1]])); };
-  VM_OVR['pl-kamienica-attykowa'] = (vm, b) => { b.roof.par = 1.5; b.roof.mat = 'tile'; vm.row = { n:3 };
+  VM_OVR['pl-kamienica-attykowa'] = (vm, b) => { b.roof.par = 0; b.roof.mat = 'tile'; b.roof.ridge = 'x'; b.roof.bei = 0; b.attyka = true; b.attykaH = 1.6; b.lantern = true; vm.row = { n:3 };
     vm.rooms0 = [].concat(deep(b, 0, [[shop, 1], [hall, 0.8], [store, 1]]), deep(b, 1, [[K('Sala', 'Sala'), 1.2], [hall, 0.5], [izba, 1]]), deep(b, 2, [[bed, 1], [hall, 0.5], [kit, 1]])); };
   VM_OVR['pl-dom-rynkowy'] = (vm, b) => { vm.row = { n:3 }; vm.rooms0 = along(b, 0, [[shop, 1.2], [hall, 0.8], [izba, 1.2], [K('Alcove (alkierz)', 'Alkierz'), 0.8]]); };
   VM_OVR['pl-dom-tkacza'] = (vm, b) => { vm.court = { on:true, x:0, y:b.D / 2 + 6, L:b.L + 4, D:10, h:1.6, open:'S', gate:{ face:'N', pos:0.5, w:2.5 } };
