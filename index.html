@@ -971,7 +971,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.181.0',
+  version:     '1.182.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -4874,7 +4874,7 @@ function balcOne(G, pl, fl, b) {
   for (let k = lo; k <= fl; k++) if (lv === null || k === lv) levels.push(k);
   if (!levels.length) { res.why = fl < 2 ? 'on one storey a projecting balcony is the eave canopy over its wall' : 'a projecting balcony needs an upper floor';
     return Object.assign(res, { sg, u0, u1, w, eave:fl < 2 }); }
-  let d = Math.round(clamp(b.d, 0.6, 3) * 10) / 10, rectsUV = [], wrap = 0, par = [];
+  let d = Math.round(clamp(b.d, 0.6, b.mode === 'in' ? 6 : 3) * 10) / 10, rectsUV = [], wrap = 0, par = [];   // a recessed arcade may run 6 m deep (the Żuławy podcień ≈ 5 m)
   if (b.mode === 'in') {
     /* at least 1.5 m of building kept behind the loggia, all along it */
     let back = Infinity;
@@ -21132,9 +21132,11 @@ function vIcon(key, size) {
      balcony — or the landing beside a loggia — reached by its stone stair
      along the front, to the side with more room, as the Site tab builds it */
   const lg = m.loggia ? (() => {
-    const w = Math.min(m.loggia.w, L - 1), lv = clamp(m.loggia.lv || 1, 1, fl);
-    const x0 = m.loggia.at === undefined ? (L - w) / 2 : clamp(m.loggia.at * L - w / 2, 0.3, L - 0.3 - w);
-    return { x0, x1:x0 + w, lv, d:Math.min(m.loggia.d || 1.5, Dd - 1.5), z0:(lv - 1) * fh, z1:lv * fh - 0.2, cols:m.loggia.cols || 0 };
+    /* a gable-front house (turned for the icon) has its loggia — the gable arcade — in the east gable the icon shows */
+    const gf = !!T.model.gableFront, len = gf ? Dd : L, deep = gf ? L : Dd;
+    const w = Math.min(m.loggia.w, len - 1), lv = clamp(m.loggia.lv || 1, 1, fl);
+    const x0 = m.loggia.at === undefined ? (len - w) / 2 : clamp(m.loggia.at * len - w / 2, 0.3, len - 0.3 - w);
+    return { x0, x1:x0 + w, lv, d:Math.min(m.loggia.d || 1.5, deep - 1.5), z0:(lv - 1) * fh, z1:lv * fh - 0.2, cols:m.loggia.cols || 0, fc:gf ? 'E' : 'S' };
   })() : null;
   const bl = m.balc && fl >= 2 ? (() => {
     const w = Math.min(m.balc, L - 1), lv = clamp(m.balcLv || 2, 2, fl), z = fh * (lv - 1), d = 1.0;
@@ -21182,13 +21184,14 @@ function vIcon(key, size) {
       if (fc === 'S') {
         /* the door of the varanda's storey opens onto it; what falls in a loggia's mouth stands on its back wall */
         if (door && bl && k === bl.lv - 1 && (cx - w / 2 < bl.x || cx + w / 2 > bl.x + bl.w)) cx = bl.x + bl.w / 2;
-        if (lg && k === lg.lv - 1 && cx + w / 2 > lg.x0 && cx - w / 2 < lg.x1) continue;
+        if (lg && lg.fc === 'S' && k === lg.lv - 1 && cx + w / 2 > lg.x0 && cx - w / 2 < lg.x1) continue;
         /* clear of the openings already on this storey */
         const hit = c => taken.some(s => s.k === k && c - w / 2 < s.b + 0.3 && c + w / 2 > s.a - 0.3);
         if (hit(cx)) { const ks = taken.filter(s => s.k === k), r = Math.max(...ks.map(s => s.b)) + 0.3 + w / 2, l = Math.min(...ks.map(s => s.a)) - 0.3 - w / 2;
           cx = r + w / 2 < len - 0.2 ? r : l; }
         taken.push({ k, a:cx - w / 2, b:cx + w / 2 });
       }
+      if (fc === 'E' && lg && lg.fc === 'E' && k === lg.lv - 1 && cx + w / 2 > lg.x0 && cx - w / 2 < lg.x1) continue;
       const z0 = k * fh + (door ? 0.02 : sill), z1 = k * fh + (door ? Math.min(2.1, fh * 0.86) : Math.min(head, fh - 0.15));
       const q = [at(cx - w / 2, z0), at(cx + w / 2, z0), at(cx + w / 2, z1), at(cx - w / 2, z1)];
       const fr = 0.13, Q = [at(cx - w / 2 - fr, z0 - (door ? 0 : fr)), at(cx + w / 2 + fr, z0 - (door ? 0 : fr)), at(cx + w / 2 + fr, z1 + fr), at(cx - w / 2 - fr, z1 + fr)];
@@ -21205,7 +21208,9 @@ function vIcon(key, size) {
   openings(yd && yd.front ? 'N' : 'S', L, (u, z) => P(u, -0.02, z));
   openings('E', Dd, (u, z) => P(L + 0.02, u, z));
   /* the loggia: its floor, side and back wall seen through the mouth, a timber guard across it above the ground floor */
+  const P0 = P;
   if (lg) {
+    const P = (u, dn, z) => lg.fc === 'E' ? P0(L - dn, u, z) : P0(u, dn, z);
     const { x0, x1, z0, z1, d:dl } = lg, id = 'vlg' + (vIcon.uid = (vIcon.uid || 0) + 1), mouth = [P(x0, -0.03, z0), P(x1, -0.03, z0), P(x1, -0.03, z1), P(x0, -0.03, z1)];
     out.push('<defs><clipPath id="' + id + '"><polygon points="' + fmtP(mouth) + '"/></clipPath></defs><g clip-path="url(#' + id + ')">');
     face([P(x0, dl, z0), P(x1, dl, z0), P(x1, dl, z1 + dl), P(x0, dl, z1 + dl)], vShade(wc, 0.55), 0.03);
@@ -24084,7 +24089,7 @@ function vmFromType(k) {
       return v; });
   }
   if (m.balc && m.fl >= 2) vm.els.push({ t:'gallery', vol:0, face:'S', kind:'corrida', pos:m.balcAt === undefined ? 0.5 : m.balcAt, w:Math.min(m.balc, m.L - 2), floor:Math.max(1, (m.balcLv || 2) - 1) }, { t:'stair', vol:0, face:'S', along:'par', pos:0.12, w:1.1, landing:true, porch:false });
-  if (m.loggia) vm.els.push({ t:'gallery', vol:0, face:'S', kind:'reentrante', pos:0.5, w:m.loggia.w, floor:(m.loggia.lv || 1) - 1 });
+  if (m.loggia) vm.els.push({ t:'gallery', vol:0, face:'S', kind:'reentrante', pos:m.loggia.at === undefined ? 0.5 : m.loggia.at, w:m.loggia.w, d:m.loggia.d, floor:(m.loggia.lv || 1) - 1 });
   if (m.roof.latada) vm.els.push({ t:'latada', vol:0, face:'S', pos:0.5, w:Math.min(8, m.L - 1), d:3 });
   else if (m.roof.porch) vm.els.push({ t:'alpendre', vol:0, face:'S', pos:0.5, w:Math.min(8, m.L - 1), d:2.2 });
   if (m.icon === 'windmill') { base.kind = 'round'; base.L = base.D = Math.max(m.L, m.D); base.roof.type = 'cone'; base.roof.th = 40; base.roof.mat = rm === 'thatch' ? 'thatch' : 'timber'; }
@@ -24456,7 +24461,7 @@ function vmRoofArea(v) {
 function vmOpenArea(v, f) { return (v.open[f] || []).filter(o => o.fl < v.fl).reduce((a, o) => a + o.w * o.h, 0); }
 /** The model's numbers, body by body and in all. */
 /** A recessed varanda's depth into its body, m: what the student set, 1.5 m by default (the loggia the study tabs carry). */
-const vmRecD = E => clamp(+E.d || 1.5, 0.6, 4);
+const vmRecD = E => clamp(+E.d || 1.5, 0.6, 6);
 /** A varanda's depth out from the wall (in, for a recessed one): the student's own, or its kind's. */
 const vmVarD = E => E.kind === 'reentrante' ? vmRecD(E) : clamp(+E.d || (E.kind === 'sacada' ? 0.5 : 1.1), 0.3, 3);
 /** A window's sill over its floor: the student's own, dragged on the elevation, or 0.90 m; a door stands on the floor. */
@@ -32309,6 +32314,7 @@ const PL_SRC = {
   MHC:{ tag:'medievalheritage.eu — Kraków', cite:'Medieval Heritage (medievalheritage.eu). «Kraków — bourgeois houses».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/krakow-clergy-house/' },
   MHP:{ tag:'medievalheritage.eu — Poznań', cite:'Medieval Heritage (medievalheritage.eu). «Poznań — old market houses and commercial buildings».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/poznan-old-market-houses/' },
   MHW:{ tag:'medievalheritage.eu — Wiślica', cite:'Medieval Heritage (medievalheritage.eu). «Wiślica — House of Długosz».', url:'https://medievalheritage.eu/en/main-page/heritage/poland/wislica-house-of-dlugosz/' },
+  ZUL:{ tag:'Żuławy arcaded house — elevation and plan', cite:'Żuławy arcaded house (dom podcieniowy): gable elevation of a house dated 1750 (drawn April 1901), ground plan with scale bar, and photographs of houses of the type — material supplied by the course author (full reference to complete). Plan dimensions read off the scale bar, ± 0.5 m.' },
   MWOK:{ tag:'Muzeum Wsi Opolskiej', cite:'Muzeum Wsi Opolskiej w Opolu-Bierkowicach — chałupy z Kozub (1850), z Dąbrówki Dolnej (1827) i ze Sternalic (1859): karty obiektów.', url:'https://muzeumwsiopolskiej.pl/qr-code-chalupa-z-kozub-1850-r/' },
   KUJ:{ tag:'Chałupa kujawska, rys. 28–29', cite:'Chałupa kujawska: Sudragi, pow. Sierpc (typ dwudzielny) i Kępa Niemiecka, pow. Płock, ok. 1830 r. (typ kolonijny) — rys. 28–29 i tekst, s. 34–35, wraz z mapą „Regionalne typy chałup” (23 typy), w opracowaniu budownictwa ludowego udostępnionym przez autora kursu (pełny opis bibliograficzny do uzupełnienia).' }
 };
@@ -32371,16 +32377,20 @@ const PL_TYPES = {
     ] },
 
   'pl-warminska':{ region:'poland',
-    name:{ en:'Warmian arcaded house (dom podcieniowy)', pl:'Dom podcieniowy Warmii i Żuław' },
-    where:{ en:'Warmia, the Elbląg Upland and the Vistula delta (Żuławy)', pl:'Warmia, Wysoczyzna Elbląska i Żuławy Wiślane' },
-    summary:{ en:'A large house of log or framed walls whose front gable stands forward over a porch of posts (podcień), the floor above it (wystawka) framed and first used as a granary; the steep roof, once thatch, now tile. Kloeppel’s classification counts the gable porch the oldest form, common until the 17th century.',
-      pl:'Duży dom o ścianach zrębowych lub szkieletowych, którego szczyt wysunięty jest nad podcieniem na słupach; wystawka nad podcieniem w konstrukcji ryglowej, pierwotnie spichrz. Stromy dach, dawniej strzecha, później dachówka. Według klasyfikacji Kloeppla podcień szczytowy to forma najstarsza, powszechna do XVII wieku.' },
-    model:{ L:16, D:10, fl:2, fh:2.6, rot:180, form:'rect', roof:{ n:2, th:45, bei:0.4, porch:true },
-      open:{ S:vOpen([W(0.15, 0.1, [{ on:true }, { on:true }]), W(0.35, 0.1, [{ on:true }, { on:true }]), D(0.5, 0.1, [{ door:true }, { on:false }]), W(0.65, 0.1, [{ on:true }, { on:true }]), W(0.85, 0.1, [{ on:true }, { on:true }])], 0.1), N:vOpen([W(0.5, 0.1)], 0.04), E:vOpen([W(0.5, 0.2)], 0.04), W:{ wwr:0.02, units:vOff() } },
+    name:{ en:'Arcaded house of Żuławy and Warmia (dom podcieniowy)', pl:'Dom podcieniowy Żuław i Warmii' },
+    where:{ en:'The Vistula delta (Żuławy), the Elbląg Upland and Warmia — Klecie, Nowa Kościelnica, Trutnowy, Żuławki', pl:'Żuławy Wiślane, Wysoczyzna Elbląska i Warmia — Klecie, Nowa Kościelnica, Trutnowy, Żuławki' },
+    summary:{ en:'A big, nearly square farmhouse under one steep tiled roof, its gable turned to the road and carried forward over an arcade (podcień) of eight to ten timber posts linked by arched brackets. The arcade sheltered the wagons and the work; the framed floor above it (wystawka), first a granary, later a room. The walls are timber frame with close diagonal bracing, filled with brick; the gable rises through two more floors of lofts. Inside, a hall with the stair runs through the middle to the black kitchen and its chimney, with the rooms on either side. Kloeppel counts the gable arcade the oldest form.',
+      pl:'Duży, niemal kwadratowy dom pod jednym stromym dachem z dachówki, szczytem do drogi, wysunięty nad podcień na ośmiu–dziesięciu drewnianych słupach połączonych łukowymi mieczami. Podcień osłaniał wozy i pracę; ryglowa wystawka nad nim, pierwotnie spichrz, później izba. Ściany szkieletowe z gęstymi zastrzałami ukośnymi, wypełnione cegłą; szczyt wznosi się przez dwie dalsze kondygnacje strychów. Wewnątrz przez środek biegnie sień ze schodami do czarnej kuchni z kominem, po obu stronach izby. Według Kloeppla podcień szczytowy to forma najstarsza.' },
+    model:{ L:18, D:25, fl:2, fh:2.7, rot:180, form:'rect', gableFront:true, roof:{ n:2, th:45, bei:0.4 }, loggia:{ w:13, d:5, lv:1, at:0.62, cols:9 },
+      open:{ S:vOpen([W(0.12, 0.08, [{ on:false }, { on:true }]), W(0.32, 0.08, [{ on:true }, { on:true }]), D(0.5, 0.09, [{ door:true }, { on:false }]), W(0.68, 0.08, [{ on:true }, { on:true }]), W(0.88, 0.08, [{ on:true }, { on:true }])], 0.1),
+        N:vOpen([W(0.25, 0.08), D(0.5, 0.08), W(0.75, 0.08)], 0.05), E:vOpen([W(0.25, 0.05), W(0.45, 0.05), D(0.62, 0.05), W(0.82, 0.05)], 0.05), W:vOpen([W(0.3, 0.05), W(0.6, 0.05), W(0.85, 0.05)], 0.04) },
       render:{ en:'half-timbered walls, tile roof, green door', pl:'ściany szkieletowe, dach z dachówki, zielone drzwi' },
-      walls:{ en:'logs or timber frame; the gable over the porch framed', pl:'zrąb lub szkielet; szczyt nad podcieniem ryglowy' } },
+      walls:{ en:'timber frame with diagonal bracing, brick infill; the gable over the arcade framed', pl:'szkielet z zastrzałami ukośnymi, wypełnienie ceglane; szczyt nad podcieniem ryglowy' } },
     feats:[
-      vFloors({ en:'1 and the floor over the porch', pl:'1 i wystawka nad podcieniem' }, 1, 2, 'KLO'),
+      vFloors({ en:'2, and two loft floors in the gable', pl:'2 i dwie kondygnacje strychu w szczycie' }, 2, 2, 'MHK'),
+      vN('site', { en:'Plan width (the gable)', pl:'Szerokość rzutu (szczyt)' }, '≈ 18 m', () => MASS.L, 15, 20, 'm', 'ZUL'),
+      vN('site', { en:'Plan depth, arcade included', pl:'Głębokość rzutu z podcieniem' }, { en:'≈ 20 m and the arcade ≈ 5 m', pl:'≈ 20 m i podcień ≈ 5 m' }, () => MASS.D, 21, 27, 'm', 'ZUL'),
+      vI('visualization', { en:'The frame drawn as close diagonal braces and crosses (rhombs) between the posts, the brick infill showing; the arcade posts carry arched brackets under the beam of the floor above.', pl:'Szkielet z gęstymi zastrzałami i krzyżami (rombami) między słupami, widoczne wypełnienie ceglane; słupy podcienia niosą łukowe miecze pod belką wystawki.' }, 'ZUL'),
       vRoofN(null, { en:'two slopes, steep', pl:'dwuspadowy, stromy' }, [2], 'CIO39'),
       vPitch({ en:'thatch, then tile', pl:'strzecha, potem dachówka' }, 42, 52, 'INF'),
       vI('site', { en:'The porch faces the road and shelters work and wagons; the floor above it was first the granary.', pl:'Podcień zwrócony do drogi osłania pracę i wozy; wystawka nad nim była pierwotnie spichrzem.' }, 'KLO'),
@@ -32916,7 +32926,7 @@ const PL_TILES = [['Zachodniopomorskie', 1, 1], ['Pomorskie', 1, 2], ['Warmińsk
 /* the bibliography, by group */
 const PL_BIB = [
   { r:{ en:'The regional house types — surveys', pl:'Regionalne typy chałup — opracowania' }, types:Object.keys(PL_TYPES), refs:['POK', 'POK2', 'CIO', 'MOS', 'BAL', 'TRO'].map(k => PL_SRC[k].cite) },
-  { r:{ en:'Pomerania, Kashubia, Warmia and the delta', pl:'Pomorze, Kaszuby, Warmia i Żuławy' }, types:['pl-kaszubska', 'pl-borowiacka', 'pl-warminska', 'pl-mazurska', 'pl-zachodniopomorska'], refs:['CIO39', 'KLO', 'WDZ', 'OLS', 'KLU', 'MHK', 'MHN'].map(k => PL_SRC[k].cite) },
+  { r:{ en:'Pomerania, Kashubia, Warmia and the delta', pl:'Pomorze, Kaszuby, Warmia i Żuławy' }, types:['pl-kaszubska', 'pl-borowiacka', 'pl-warminska', 'pl-mazurska', 'pl-zachodniopomorska'], refs:['CIO39', 'KLO', 'WDZ', 'OLS', 'KLU', 'MHK', 'MHN', 'ZUL'].map(k => PL_SRC[k].cite) },
   { r:{ en:'The Carpathians', pl:'Karpaty' }, types:['pl-podhalanska', 'pl-orawska', 'pl-sadecka', 'pl-lemkowska', 'pl-zywiecka'], refs:['REI', 'GOS1', 'GOS', 'OPE', 'SPE', 'MBL', 'GPE'].map(k => PL_SRC[k].cite) },
   { r:{ en:'The lowlands and uplands', pl:'Niziny i wyżyny' }, types:['pl-kurpiowska', 'pl-lowicka', 'pl-podlaska', 'pl-lubelska', 'pl-krakowska', 'pl-rzeszowska', 'pl-kielecka', 'pl-opoczynska', 'pl-kujawska', 'pl-kujawska-dwudzielna', 'pl-kolonijna', 'pl-wielkopolska'], refs:['KUR', 'MAU', 'PMK', 'SOC', 'MWL', 'ZAL', 'KOL', 'MWK', 'WPE', 'MWM', 'KUJ'].map(k => PL_SRC[k].cite) },
   { r:{ en:'Silesia and the Oder', pl:'Śląsk i Nadodrze' }, types:['pl-dolnoslaska', 'pl-gornoslaska', 'pl-lubuska'], refs:['PRZ', 'TRO', 'OCH', 'MWOK'].map(k => PL_SRC[k].cite) },
@@ -33146,6 +33156,16 @@ const PL_BIB = [
   const deep = (b, fl, list) => { const y0 = (b.y || 0) - b.D / 2, x = b.x || 0, w = Math.max(1.5, b.L - 0.9), tot = list.reduce((s, q) => s + q[1], 0); let a = 0;
     return list.map(([n, d]) => { const dd = b.D * d / tot, r = { n, x, y:y0 + a + dd / 2, w, d:dd - 0.4, fl }; a += dd; return r; }); };
   const kit = K('Kitchen', 'Kuchnia'), izba = K('Room (izba)', 'Izba'), bed = K('Chamber (alkierz)', 'Sypialnia'), hall = K('Hall (sień)', 'Sień'), shop = K('Shop', 'Sklep'), store = K('Store', 'Komora');
+  /* the Żuławy arcaded house after its ground plan: x from the west wall, y from the arcade's back wall northward */
+  VM_OVR['pl-warminska'] = (vm, b) => { b.roof.ridge = 'y';
+    const a = Math.min(6, (vm.els.find(e => e.kind === 'reentrante') || {}).d || 5), x0 = (b.x || 0) - b.L / 2, y0 = (b.y || 0) - b.D / 2 + a, sx = b.L / 18, sy = (b.D - a) / 20;
+    const R = (n, xa, xb, ya, yb, fl) => ({ n, x:x0 + (xa + xb) / 2 * sx, y:y0 + (ya + yb) / 2 * sy, w:(xb - xa) * sx - 0.4, d:(yb - ya) * sy - 0.4, fl });
+    const black = K('Black kitchen', 'Czarna kuchnia');
+    vm.rooms0 = [R(izba, 0, 6.5, 0, 6.5, 0), R(hall, 6.5, 10.5, 0, 12.5, 0), R(izba, 10.5, 18, 0, 6.5, 0),
+      R(K('Room with the stove', 'Izba z piecem'), 0, 6, 6.5, 12.5, 0), R(black, 10.5, 14, 6.5, 10.5, 0), R(K('Entry', 'Wejście'), 14, 18, 6.5, 10.5, 0), R(store, 14, 18, 10.5, 12.5, 0),
+      R(store, 0, 6, 12.5, 20, 0), R(izba, 6, 13, 12.5, 20, 0), R(izba, 13, 18, 12.5, 20, 0),
+      R(izba, 0, 6.5, 0, 10, 1), R(hall, 6.5, 10.5, 0, 20, 1), R(izba, 10.5, 18, 0, 10, 1), R(store, 0, 6.5, 10, 20, 1), R(store, 10.5, 18, 10, 20, 1)];
+    vm.rooms0.push({ n:K('Room over the arcade (wystawka)', 'Wystawka nad podcieniem'), x:(b.x || 0) + (0.62 - 0.5) * b.L, y:(b.y || 0) - b.D / 2 + a / 2, w:13 - 0.4, d:a - 0.4, fl:1 }); };
   VM_OVR['pl-kamienica-gdanska'] = (vm, b) => { b.roof.ridge = 'y'; vm.row = { n:3 };
     /* the back toward the yard: an iron service stair in the middle up to the living floors (the attic store has none), the
        yard door under it, each floor's door onto its landing and a window on the other side — a teaching inference, as
