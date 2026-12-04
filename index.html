@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AA PL — Bioclimatic Design</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23000'/%3E%3Ctext x='24' y='43' font-family='Helvetica, Arial, sans-serif' font-size='26' font-weight='700' fill='%23FFFFFF' text-anchor='middle'%3EA%3C/text%3E%3Ctext x='40' y='43' font-family='Helvetica, Arial, sans-serif' font-size='26' font-weight='700' fill='%23E03246' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect rx='112' fill='%23000'/%3E%3Cpath d='M98.0 360.0 V242.0 L160.0 150.0 L222.0 242.0 V360.0' fill='none' stroke='%23FFFFFF' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M88.0 242.0 H232.0' stroke='%23FFFFFF' stroke-width='30' stroke-linecap='round'/%3E%3Cpath d='M290.0 360.0 V242.0 L352.0 150.0 L414.0 242.0 V360.0' fill='none' stroke='%23E03246' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M280.0 242.0 H424.0' stroke='%23E03246' stroke-width='30' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AA PL">
 <style>
 :root{
   --bg:#ffffff;
@@ -620,6 +625,7 @@ details.more[open] > summary{color:var(--ink)}
       <span class="meta" id="chipMeta"></span>
       <button class="btn" id="btnReload" data-t="btnReload">Change the site</button>
     </div>
+    <button class="btn" id="btnInstall" data-t="btnInstall" style="display:none" title="Install this application on this computer or phone">Install app</button>
     <div class="langsel" id="langsel" role="group" aria-label="Language / Język">
       <button type="button" data-lang="en" aria-pressed="true" title="English">EN</button>
       <button type="button" data-lang="pl" aria-pressed="false" title="polski">PL</button>
@@ -893,6 +899,7 @@ details.more[open] > summary{color:var(--ink)}
         <span class="appname">Architecture Advisor PL</span><span class="ver" id="footVer">v1.0.0</span>
         <p class="tag" data-t="footTag">A bioclimatic design advisor for architecture students, written for the
            decisions that are made before a regulation has anything to say about them.</p>
+        <p class="tag" data-t="footInstall">To use it as an app: in Chrome or Edge, the install icon in the address bar; on Android, menu ⋮ → Install app; on iPhone or iPad, Safari → Share → Add to Home Screen.</p>
       </div>
       <div>
         <h5 data-t="footAuthor">Author</h5>
@@ -971,7 +978,7 @@ const L_MAX = 50;
 const APP = {
   name:        'Architecture Advisor PL',
   tag:         'AA PL',
-  version:     '1.184.4',
+  version:     '1.185.0',
   author:      'Nuno Dinis Cortiços',
   institution: 'Lisbon School of Architecture, Universidade de Lisboa',
   builtWith:   'Claude Opus 5 (Anthropic)',
@@ -30901,6 +30908,8 @@ $$('#langsel button').forEach(b =>
 Object.assign(STATIC_PT, {
   brandsub: 'Projektowanie bioklimatyczne',
   btnReload: 'Zmień lokalizację',
+  btnInstall: "Zainstaluj aplikację",
+  footInstall: "Jako aplikacja: w Chrome lub Edge ikona instalacji na pasku adresu; na Androidzie menu ⋮ → Zainstaluj aplikację; na iPhonie lub iPadzie Safari → Udostępnij → Do ekranu początkowego.",
   setupTitle: 'Gdzie budujesz i w jakim klimacie?',
 
   fldConc: 'Miejsce',
@@ -35890,6 +35899,18 @@ const HELP_KB = [
   /* a first-time nudge, once per browser */
   try { if (!localStorage.getItem('aaHelpSeen')) { setTimeout(() => { if (panel.hidden) { tip.hidden = false; setTimeout(() => { tip.hidden = true; }, 9000); } try { localStorage.setItem('aaHelpSeen', '1'); } catch (e) {} }, 2500); } } catch (e) {}
   window.AA_HELP = { open, close, ask, kb:HELP_KB, lab };
+})();
+</script>
+<script>
+/* Installed as an app: the service worker keeps a copy for offline use, and the
+   header shows «Install app» whenever the browser offers to install it. */
+(() => {
+  if (!('serviceWorker' in navigator) || !(location.protocol === 'https:' || location.hostname === 'localhost')) return;
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  const b = document.getElementById('btnInstall'); let ev = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; if (b) b.style.display = ''; });
+  window.addEventListener('appinstalled', () => { ev = null; if (b) b.style.display = 'none'; });
+  if (b) b.addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; b.style.display = 'none'; });
 })();
 </script>
 </body>
